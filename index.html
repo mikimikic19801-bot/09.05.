@@ -1,14 +1,15 @@
+HTML
 <!DOCTYPE html>
 <html lang="sr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Košarkaški Analizator Pro</title>
+    <title>Košarkaški analizator pro</title>
     
     <!-- PWA meta tagovi za iOS i Android instalaciju -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Košarka Analize">
+    <meta name="apple-mobile-web-app-title" content="Košarka analize">
     <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/basketball.png">
 
     <!-- Tailwind CSS -->
@@ -72,9 +73,8 @@
             </div>
             
             <div class="flex items-center gap-2">
-                <!-- Glavno dugme za instalaciju (Uvek vidljivo i aktivno kao u teniskoj verziji) -->
                 <button id="btnInstalirajHeader" onclick="pokreniPWAInstalaciju()" class="bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-xs text-neutral-300 px-3 py-2 rounded-lg transition-all flex items-center gap-2 shadow-lg">
-                    <i class="fa-solid fa-cloud-arrow-down text-brand-orange"></i> Instaliraj App 📱
+                    <i class="fa-solid fa-cloud-arrow-down text-brand-orange"></i> Instaliraj app 📱
                 </button>
                 <button onclick="otvoriPostavke()" class="bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold text-xs px-3 py-2 rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-brand-orange/10">
                     <i class="fa-solid fa-gears text-sm"></i> Podešavanja ⚙️
@@ -91,23 +91,23 @@
             <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold flex items-center gap-2 text-brand-orange">
-                        <i class="fa-solid fa-keyboard text-brand-orange"></i> Unos Podataka i Kvota
+                        <i class="fa-solid fa-keyboard text-brand-orange"></i> Unos podataka i kvota
                     </h2>
                     <button onclick="ucitajPrimerMeca()" class="text-xs bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-brand-orange font-bold py-1.5 px-3 rounded-lg transition-all flex items-center gap-1.5">
-                        <i class="fa-solid fa-bolt"></i> Primer Meča
+                        <i class="fa-solid fa-bolt"></i> Primer meča
                     </button>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4 mb-4">
                     <div>
-                        <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Kvota na Domacina (1)</label>
+                        <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Kvota na domacina (1)</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-2.5 text-neutral-500 text-xs">1</span>
                             <input type="number" id="kvota1" step="0.01" min="1.01" placeholder="npr. 1.85" class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-xl pl-8 pr-3 py-2 text-sm text-white font-bold outline-none transition-all">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Kvota na Gosta (2)</label>
+                        <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Kvota na gosta (2)</label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-2.5 text-neutral-500 text-xs">2</span>
                             <input type="number" id="kvota2" step="0.01" min="1.01" placeholder="npr. 1.95" class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-xl pl-8 pr-3 py-2 text-sm text-white font-bold outline-none transition-all">
@@ -121,14 +121,14 @@
                 </div>
 
                 <button onclick="pokreniAnalizu()" id="btnAnaliziraj" class="w-full bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-black py-3.5 px-5 rounded-xl shadow-lg shadow-brand-orange/10 transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm uppercase tracking-wide">
-                    <i class="fa-solid fa-brain"></i> Pokreni Košarkašku AI Analizu
+                    <i class="fa-solid fa-brain"></i> Pokreni košarkašku AI analizu
                 </button>
             </div>
 
             <!-- Kalkulator arbitraže -->
             <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl">
                 <h2 class="text-base font-bold flex items-center gap-2 text-brand-orange mb-3">
-                    <i class="fa-solid fa-calculator"></i> Arbitraža & Surebet Provera
+                    <i class="fa-solid fa-calculator"></i> Arbitraža & surebet provera
                 </h2>
                 <div class="grid grid-cols-2 gap-3 mb-4">
                     <div>
@@ -152,7 +152,7 @@
                 <div class="bg-neutral-900 border border-neutral-800 p-6 rounded-full text-brand-orange mb-4">
                     <i class="fa-solid fa-chart-pie text-4xl animate-pulse"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-2">Spreman za Analizu i Grafikone</h3>
+                <h3 class="text-xl font-bold mb-2">Spreman za analizu i grafikone</h3>
                 <p class="text-sm text-neutral-400 max-w-md">
                     Unesi kvote i zalepi kopirane podatke o meču sa leve strane, a zatim klikni na dugme za pokretanje AI analize.
                 </p>
@@ -168,7 +168,7 @@
                     <div class="absolute inset-0 rounded-full border-4 border-t-brand-orange animate-spin"></div>
                     <i class="fa-solid fa-basketball text-3xl text-brand-orange absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-bounce"></i>
                 </div>
-                <h3 class="text-xl font-bold mb-2" id="loaderNaslov">AI Analiza u Toku...</h3>
+                <h3 class="text-xl font-bold mb-2" id="loaderNaslov">AI analiza u toku...</h3>
                 <p class="text-sm text-neutral-400 max-w-md" id="loaderStatus">
                     Povezujemo se sa Google Gemini modelom i obrađujemo statistiku...
                 </p>
@@ -181,7 +181,7 @@
                 <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="flex flex-col justify-between">
                         <div>
-                            <h3 class="text-sm font-semibold uppercase tracking-wider text-neutral-400 mb-3">Statistička Procena Šansi</h3>
+                            <h3 class="text-sm font-semibold uppercase tracking-wider text-neutral-400 mb-3">Statistička procena šansi</h3>
                             <div class="flex items-center justify-between mb-2">
                                 <span class="text-xs text-neutral-300 font-bold" id="domacinIme">Domaćin</span>
                                 <span class="text-xs text-brand-orange font-bold" id="domacinSansa">50%</span>
@@ -200,14 +200,14 @@
                         </div>
 
                         <div class="border-t border-neutral-800 pt-4 mt-2">
-                            <h4 class="text-xs uppercase tracking-wider text-neutral-400 mb-2">Kalkulacija Margine i Isplativosti</h4>
+                            <h4 class="text-xs uppercase tracking-wider text-neutral-400 mb-2">Kalkulacija margine i isplativosti</h4>
                             <div class="grid grid-cols-2 gap-3">
                                 <div class="bg-brand-dark p-2.5 rounded-xl border border-neutral-800/60 text-center">
-                                    <span class="block text-[10px] uppercase text-neutral-500 mb-0.5">Margina Kladionice</span>
+                                    <span class="block text-[10px] uppercase text-neutral-500 mb-0.5">Margina kladionice</span>
                                     <span class="text-sm font-black text-neutral-200" id="statMargina">0.00%</span>
                                 </div>
                                 <div class="bg-brand-dark p-2.5 rounded-xl border border-neutral-800/60 text-center">
-                                    <span class="block text-[10px] uppercase text-neutral-500 mb-0.5">Vrednost (Value Bet)</span>
+                                    <span class="block text-[10px] uppercase text-neutral-500 mb-0.5">Vrednost (Value bet)</span>
                                     <span class="text-sm font-black text-green-400" id="statValue">Nema</span>
                                 </div>
                             </div>
@@ -216,7 +216,7 @@
 
                     <!-- Radar grafikon za atribute -->
                     <div class="flex flex-col items-center justify-center">
-                        <span class="text-xs font-semibold uppercase text-neutral-400 mb-2">Poređenje Ključnih Atributa</span>
+                        <span class="text-xs font-semibold uppercase text-neutral-400 mb-2">Poređenje ključnih atributa</span>
                         <div class="w-full max-w-[280px] aspect-square relative">
                             <canvas id="radarChart"></canvas>
                         </div>
@@ -227,10 +227,10 @@
                 <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl">
                     <div class="flex justify-between items-center mb-4 border-b border-neutral-800 pb-3">
                         <h3 class="text-base font-bold flex items-center gap-2 text-brand-orange">
-                            <i class="fa-solid fa-paste"></i> Profesionalna Tekstualna Analiza (Tvoj Šablon)
+                            <i class="fa-solid fa-paste"></i> Profesionalna tekstualna analiza (Tvoj šablon)
                         </h3>
                         <button onclick="kopirajIzvestaj()" class="bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-extrabold text-xs py-2 px-3.5 rounded-lg transition-all flex items-center gap-1.5 shadow-md">
-                            <i class="fa-solid fa-copy"></i> Kopiraj Analizu
+                            <i class="fa-solid fa-copy"></i> Kopiraj analizu
                         </button>
                     </div>
 
@@ -247,8 +247,8 @@
     <!-- Podnožje -->
     <footer class="bg-brand-dark/80 border-t border-neutral-800/80 px-4 py-4 mt-8 text-center text-xs text-neutral-500">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
-            <span>&copy; 2026 Košarkaški Analizator Pro • Sva prava zadržana</span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-brand-orange"></i> Pokreće Google Gemini 1.5 Flash / 2.5 Flash</span>
+            <span>&copy; 2026 Košarkaški analizator pro • Sva prava zadržana</span>
+            <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-brand-orange"></i> Pokreće Google Gemini 2.5 Flash / 2.5 Pro</span>
         </div>
     </footer>
 
@@ -257,7 +257,7 @@
         <div class="bg-brand-card border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl animate-scale-up">
             <div class="bg-brand-dark px-5 py-4 border-b border-neutral-800 flex justify-between items-center">
                 <h3 class="font-bold flex items-center gap-2 text-brand-orange">
-                    <i class="fa-solid fa-gears"></i> API Podešavanja
+                    <i class="fa-solid fa-gears"></i> API podešavanja
                 </h3>
                 <button onclick="zatvoriPostavke()" class="text-neutral-500 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
@@ -266,14 +266,14 @@
                     Aplikacija koristi zvanični Google Gemini AI za analizu. Da bi sve radilo na tvom telefonu ili na Vercel hostingu, unesi svoj besplatni Gemini API ključ.
                 </p>
                 <div class="mb-4">
-                    <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Gemini API Ključ</label>
+                    <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Gemini API ključ</label>
                     <input type="password" id="apiKljucevic" placeholder="Nalepi ključ ovde..." class="w-full bg-brand-dark border border-neutral-800 focus:border-brand-orange rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
                 <a href="https://aistudio.google.com/" target="_blank" class="text-xs text-brand-orange font-bold hover:underline flex items-center gap-1 mb-5">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Klikni ovde da uzmeš besplatan ključ za 10 sekundi
                 </a>
                 <div class="flex gap-3">
-                    <button onclick="sacuvajPostavke()" class="flex-1 bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold py-2.5 rounded-xl transition-all text-xs uppercase tracking-wider">Sačuvaj Ključ</button>
+                    <button onclick="sacuvajPostavke()" class="flex-1 bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold py-2.5 rounded-xl transition-all text-xs uppercase tracking-wider">Sačuvaj ključ</button>
                     <button onclick="obrisiPostavke()" class="bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-red-400 font-bold py-2.5 px-4 rounded-xl transition-all text-xs uppercase">Obriši</button>
                 </div>
             </div>
@@ -325,8 +325,8 @@
         // PWA Dinamički manifest sa podrškom za punu instalaciju
         (function() {
             const myManifest = {
-                "short_name": "Košarka Analize",
-                "name": "Košarkaški Analizator Pro",
+                "short_name": "Košarka analize",
+                "name": "Košarkaški analizator pro",
                 "icons": [
                     {
                         "src": "https://img.icons8.com/color/192/basketball.png",
@@ -353,7 +353,7 @@
             relManifest.setAttribute('href', manifestURL);
             document.head.appendChild(relManifest);
 
-            // Registracija virtuelnog Service Workera u memoriji (bez sw.js fajla!)
+            // Registracija virtuelnog Service Workera u memoriji
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
                     const swCode = `
@@ -378,18 +378,14 @@
             }
         })();
 
-        // Globalne Promenljive za PWA i Grafikon
         let radarChartInstance = null;
         let deferredPrompt = null;
 
-        // Hvatanje PWA događaja za instalaciju
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
-            console.log("Pretraživač je odobrio direktnu instalaciju.");
         });
 
-        // Funkcija za pokretanje sistemske instalacije (Hibridna sa fallbackom)
         function pokreniPWAInstalaciju() {
             if (deferredPrompt) {
                 deferredPrompt.prompt();
@@ -400,12 +396,10 @@
                     deferredPrompt = null;
                 });
             } else {
-                // Ako nema prompta, otvori interaktivni modal kao u teniskoj app!
                 otvoriInstalaciju();
             }
         }
 
-        // Učitavanje na startu
         window.onload = function() {
             const sacuvaniKljuc = localStorage.getItem('gemini_api_key');
             if (sacuvaniKljuc) {
@@ -413,7 +407,6 @@
             }
         };
 
-        // Obaveštenja (Toast)
         function prikaziObavestenje(poruka, tip = "narandzasto") {
             const toast = document.getElementById('toastObavestenje');
             const tekst = document.getElementById('toastTekst');
@@ -435,21 +428,11 @@
             }, 6000);
         }
 
-        // Modali
-        function otvoriPostavke() {
-            document.getElementById('modalPostavke').classList.remove('hidden');
-        }
-        function zatvoriPostavke() {
-            document.getElementById('modalPostavke').classList.add('hidden');
-        }
-        function otvoriInstalaciju() {
-            document.getElementById('modalInstalacija').classList.remove('hidden');
-        }
-        function zatvoriInstalaciju() {
-            document.getElementById('modalInstalacija').classList.add('hidden');
-        }
+        function otvoriPostavke() { document.getElementById('modalPostavke').classList.remove('hidden'); }
+        function zatvoriPostavke() { document.getElementById('modalPostavke').classList.add('hidden'); }
+        function otvoriInstalaciju() { document.getElementById('modalInstalacija').classList.remove('hidden'); }
+        function zatvoriInstalaciju() { document.getElementById('modalInstalacija').classList.add('hidden'); }
 
-        // Podešavanja Logika
         function sacuvajPostavke() {
             const kljuc = document.getElementById('apiKljucevic').value.trim();
             if (!kljuc) {
@@ -460,13 +443,13 @@
             prikaziObavestenje("API ključ uspešno sačuvan!", "green");
             zatvoriPostavke();
         }
+        
         function obrisiPostavke() {
             localStorage.removeItem('gemini_api_key');
             document.getElementById('apiKljucevic').value = "";
             prikaziObavestenje("API ključ uklonjen.", "red");
         }
 
-        // Kopiranje Izveštaja
         function kopirajIzvestaj() {
             const analitikaText = document.getElementById('konacnaAnaliza').innerText;
             const tempTextArea = document.createElement("textarea");
@@ -482,7 +465,6 @@
             document.body.removeChild(tempTextArea);
         }
 
-        // Učitavanje Primera Meča
         function ucitajPrimerMeca() {
             document.getElementById('kvota1').value = "1.80";
             document.getElementById('kvota2').value = "1.90";
@@ -497,7 +479,6 @@ Murcia se oslanja na agresivnu odbranu i skok igru (prosečno 39.4 skokova po me
             prikaziObavestenje("Primer meča uspešno učitan!", "green");
         }
 
-        // Arbitražni kalkulator
         function izracunajArbitrazu() {
             const k1 = parseFloat(document.getElementById('arbKvota1').value);
             const k2 = parseFloat(document.getElementById('arbKvota2').value);
@@ -525,7 +506,6 @@ Murcia se oslanja na agresivnu odbranu i skok igru (prosečno 39.4 skokova po me
             }
         }
 
-        // Robustan ekstraktor JSON-a iz Gemini odgovora
         function extractJSON(text) {
             try {
                 return JSON.parse(text);
@@ -544,7 +524,6 @@ Murcia se oslanja na agresivnu odbranu i skok igru (prosečno 39.4 skokova po me
             }
         }
 
-        // Pokretanje AI Analize sa stabilnim fallback sistemom modela
         async function pokreniAnalizu() {
             const rawText = document.getElementById('rawText').value.trim();
             const kvota1Val = parseFloat(document.getElementById('kvota1').value);
@@ -562,26 +541,26 @@ Murcia se oslanja na agresivnu odbranu i skok igru (prosečno 39.4 skokova po me
             const apiKey = localStorage.getItem('gemini_api_key') || "";
             if (!apiKey) {
                 otvoriPostavke();
-                prikaziObavestenje("Unesi svoj besplatni Gemini API ključ u Podešavanja da pokreneš analizu!", "red");
+                prikaziObavestenje("Unesi svoj besplatni Gemini API ključ v Podešavanja da pokreneš analizu!", "red");
                 return;
             }
 
             document.getElementById('praznoStanje').classList.add('hidden');
             document.getElementById('rezultatiKontejner').classList.add('hidden');
             document.getElementById('loaderAnalize').classList.remove('hidden');
-            document.getElementById('loaderStatus').innerText = "AI analizira košarkašku statistiku i računa verovatnoće...";
 
             const systemPrompt = `Ti si profesionalni košarkaški analitičar i ekspert za sportsko klađenje.
-Zadatak ti je da na osnovu unetog sirovog teksta i unetih kvota izvučeš precizne statističke parametre i generišeš analizu tačno u traženom formatu i stilu pisanja.
+Zadatak ti je da na osnovu unetog sirovog teksta i unetih kvota izvučeš precizne statističke parametre i generišeš analizu.
+Sve tekstualne analize moraju biti napisane isključivo na srpskom jeziku i ekavicom. Stil mora biti stručan, direktan i koristan za kladioničare.
 
 OBAVEZAN FORMAT TEKSTA (vrati tačno ovakvu strukturu u polju "analiza_tekst"):
 [Ime Domacina] - [Ime Gosta]
 [Datum] - [Vreme]
 [Naziv Lige/Takmičenja]
 
-[Ime Domacina] [analitički tekst o formi, poenima, procentima šuta, slabim i jakim stranama tima na srpskom jeziku (ekavicom) u stručnom i tečnom sportskom stilu].
+[Ime Domacina] [analitički tekst o formi, poenima, procentima šuta, slabim i jakim stranama tima na srpskom jeziku ekavicom].
 
-[Ime Gosta] [analitički tekst o formi, odbrani, napadu, i najvažnijim segmentima igre na srpskom jeziku (ekavicom)].
+[Ime Gosta] [analitički tekst o formi, odbrani, napadu, i najvažnijim segmentima igre na srpskom jeziku ekavicom].
 [Međusobni dueli / H2H informacija].
 
 S obzirom na to da [detaljna logička sinteza zašto je predložena opklada najbolja i najisplativija na osnovu svih parametara].
@@ -616,10 +595,10 @@ Kvote iz kladionice:
 Kvota na Domacina: ${kvota1Val}
 Kvota na Gosta: ${kvota2Val}`;
 
-            // Fallback lista modela: Prvo stabilni 1.5-flash (najkompatibilniji), pa novi 2.5-flash
+            // Najnoviji i najjači modeli za 2026. godinu
             const modeli = [
-                "gemini-1.5-flash",
-                "gemini-2.5-flash"
+                "gemini-2.5-flash",
+                "gemini-2.5-pro"
             ];
 
             let uspeh = false;
@@ -634,8 +613,9 @@ Kvota na Gosta: ${kvota2Val}`;
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
-                            contents: [{ parts: [{ text: userQuery }] }],
-                            systemInstruction: { parts: [{ text: systemPrompt }] },
+                            contents: [{ 
+                                parts: [{ text: systemPrompt + "\n\nSada izvrši sledeći zahtev:\n" + userQuery }] 
+                            }],
                             generationConfig: {
                                 responseMimeType: "application/json"
                             }
@@ -665,7 +645,6 @@ Kvota na Gosta: ${kvota2Val}`;
                 return;
             }
 
-            // Obrada dobijenog odgovora
             try {
                 const analiziranPodatak = extractJSON(resultText);
 
@@ -680,13 +659,11 @@ Kvota na Gosta: ${kvota2Val}`;
                 document.getElementById('domacinSansaBar').style.width = `${pDomacin}%`;
                 document.getElementById('gostSansaBar').style.width = `${pGost}%`;
 
-                // Računanje Margine i Value Beta
                 const impl1 = 1 / kvota1Val;
                 const impl2 = 1 / kvota2Val;
                 const margina = ((impl1 + impl2) - 1) * 100;
                 document.getElementById('statMargina').innerText = `${margina.toFixed(2)}%`;
 
-                // Provera Value Beta
                 const realnaSansa1 = pDomacin / 100;
                 const realnaSansa2 = pGost / 100;
                 let valuePoruka = "Nema prednosti";
@@ -706,10 +683,8 @@ Kvota na Gosta: ${kvota2Val}`;
                 valueElem.innerText = valuePoruka;
                 valueElem.className = `text-sm font-black ${valueBoja}`;
 
-                // Prikaz finalnog teksta
                 document.getElementById('konacnaAnaliza').innerText = analiziranPodatak.analiza_tekst;
 
-                // Crtanje Radarskog Grafikona
                 iscrtajGrafikon(
                     analiziranPodatak.domacin_ime || "Domaćin",
                     analiziranPodatak.gost_ime || "Gost",
@@ -740,7 +715,6 @@ Kvota na Gosta: ${kvota2Val}`;
             }
         }
 
-        // Funkcija za crtanje radarskog grafikona
         function iscrtajGrafikon(domacin, gost, podaciDomacin, podaciGost) {
             const ctx = document.getElementById('radarChart').getContext('2d');
             
