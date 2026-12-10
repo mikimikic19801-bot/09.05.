@@ -245,11 +245,11 @@
     <footer class="bg-brand-dark/80 border-t border-neutral-800/80 px-4 py-4 mt-8 text-center text-xs text-neutral-500">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
             <span>&copy; 2026 Košarkaški analizator pro • Sva prava zadržana</span>
-            <span class="flex items-center gap-1.5"><i class="fa-solid fa-bolt text-brand-orange"></i> Pokreće Google Gemini 3.8 Flash</span>
+            <span class="flex items-center gap-1.5" id="aktivniModelFooter"><i class="fa-solid fa-bolt text-brand-orange"></i> Auto-detekcija Gemini modela</span>
         </div>
     </footer>
 
-    <!-- MODAL 1: Podešavanja API ključa -->
+    <!-- MODAL 1: Podešavanja API ključa i modela -->
     <div id="modalPostavke" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-brand-card border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
             <div class="bg-brand-dark px-5 py-4 border-b border-neutral-800 flex justify-between items-center">
@@ -260,17 +260,21 @@
             </div>
             <div class="p-5">
                 <p class="text-xs text-neutral-400 mb-4 leading-relaxed">
-                    Aplikacija koristi zvanični Google Gemini AI za analizu. Unesi svoj Gemini API ključ da bi analize radile.
+                    Unesi svoj Gemini API ključ. Aplikacija će automatski proveriti sve modele dostupne na tvom ključu i koristiti prvi ispravan model.
                 </p>
                 <div class="mb-4">
                     <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Gemini API ključ</label>
                     <input type="password" id="apiKljucevic" placeholder="Nalepi ključ ovde..." class="w-full bg-brand-dark border border-neutral-800 focus:border-brand-orange rounded-xl px-3 py-2 text-sm text-white outline-none">
                 </div>
+                <div class="mb-4">
+                    <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Preferirani model (opciono)</label>
+                    <input type="text" id="rucnoModel" placeholder="Automatski (ostavi prazno za auto-izbor)" class="w-full bg-brand-dark border border-neutral-800 focus:border-brand-orange rounded-xl px-3 py-2 text-xs text-white outline-none font-mono">
+                </div>
                 <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-orange font-bold hover:underline flex items-center gap-1 mb-5">
                     <i class="fa-solid fa-arrow-up-right-from-square"></i> Otvori Google AI Studio za API ključ
                 </a>
                 <div class="flex gap-3">
-                    <button type="button" onclick="sacuvajPostavke()" class="flex-1 bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold py-2.5 rounded-xl transition-all text-xs uppercase tracking-wider">Sačuvaj ključ</button>
+                    <button type="button" onclick="sacuvajPostavke()" class="flex-1 bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold py-2.5 rounded-xl transition-all text-xs uppercase tracking-wider">Sačuvaj</button>
                     <button type="button" onclick="obrisiPostavke()" class="bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-red-400 font-bold py-2.5 px-4 rounded-xl transition-all text-xs uppercase">Obriši</button>
                 </div>
             </div>
@@ -320,8 +324,21 @@
 
     <script>
         let memApiKey = "";
+        let memModel = "";
         let radarChartInstance = null;
         let deferredPrompt = null;
+
+        const POZNATI_MODELI = [
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "gemini-3.8-flash",
+            "gemini-3.8-pro",
+            "gemini-3.5-flash-lite",
+            "gemini-2.5-flash",
+            "gemini-2.5-pro",
+            "gemini-2.0-flash"
+        ];
 
         function ucitajKljucIzMemorije() {
             try {
@@ -342,6 +359,25 @@
             memApiKey = "";
             try {
                 window.localStorage.removeItem("gemini_api_key");
+            } catch (e) {}
+        }
+
+        function ucitajModelIzMemorije() {
+            try {
+                const m = window.localStorage.getItem("gemini_preferred_model");
+                if (m) memModel = m;
+            } catch (e) {}
+            return memModel;
+        }
+
+        function sacuvajModelUMemoriju(model) {
+            memModel = model;
+            try {
+                if (model) {
+                    window.localStorage.setItem("gemini_preferred_model", model);
+                } else {
+                    window.localStorage.removeItem("gemini_preferred_model");
+                }
             } catch (e) {}
         }
 
@@ -382,7 +418,8 @@
                             "self.addEventListener('install', () => self.skipWaiting());",
                             "self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));",
                             "self.addEventListener('fetch', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));"
-                        ].join("\n");
+                        ].join("
+");
                         const swBlob = new Blob([swCode], { type: "text/javascript" });
                         const swUrl = URL.createObjectURL(swBlob);
                         navigator.serviceWorker.register(swUrl).catch(() => {});
@@ -415,6 +452,10 @@
             if (sacuvaniKljuc) {
                 document.getElementById("apiKljucevic").value = sacuvaniKljuc;
             }
+            const sacuvaniModel = ucitajModelIzMemorije();
+            if (sacuvaniModel) {
+                document.getElementById("rucnoModel").value = sacuvaniModel;
+            }
         });
 
         function prikaziObavestenje(poruka, tip = "narandzasto") {
@@ -443,6 +484,7 @@
             if (sacuvani) {
                 document.getElementById("apiKljucevic").value = sacuvani;
             }
+            document.getElementById("rucnoModel").value = ucitajModelIzMemorije();
             document.getElementById("modalPostavke").classList.remove("hidden");
         }
 
@@ -460,18 +502,22 @@
 
         function sacuvajPostavke() {
             const kljuc = document.getElementById("apiKljucevic").value.trim();
+            const model = document.getElementById("rucnoModel").value.trim().replace(/^models\//, "");
             if (!kljuc) {
                 prikaziObavestenje("Polje za API ključ ne može biti prazno.", "red");
                 return;
             }
             sacuvajKljucUMemoriju(kljuc);
-            prikaziObavestenje("API ključ uspešno sačuvan!", "green");
+            sacuvajModelUMemoriju(model);
+            prikaziObavestenje("Podešavanja sačuvana!", "green");
             zatvoriPostavke();
         }
 
         function obrisiPostavke() {
             obrisiKljucIzMemorije();
+            sacuvajModelUMemoriju("");
             document.getElementById("apiKljucevic").value = "";
+            document.getElementById("rucnoModel").value = "";
             prikaziObavestenje("API ključ uklonjen.", "red");
         }
 
@@ -510,7 +556,8 @@
                 "",
                 "Barcelona u proseku postiže 85.4 poena po meču, igrajući izuzetno brzu tranzicionu košarku kod kuće gde dobijaju čak 74% mečeva. Međutim, odbrana reketa im slabi u drugom poluvremenu gde dozvoljavaju prosečno 42.1 poena.",
                 "Murcia se oslanja na agresivnu odbranu i skok igru (prosečno 39.4 skokova po meču). U nizu su od 4 pobede, a u 68% slučajeva pokrivaju hendikep od +5.5 poena na gostovanjima u playoffu. H2H u poslednje vreme je 3-2 za Barcelonu, ali svi mečevi su bili na 1-2 poseda razlike."
-            ].join("\n");
+            ].join("
+");
             prikaziObavestenje("Primer meča uspešno učitan!", "green");
         }
 
@@ -552,6 +599,55 @@
             }
         }
 
+        async function pribaviListuModela(apiKey) {
+            const lista = [];
+            try {
+                const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));
+                if (resp.ok) {
+                    const data = await resp.json();
+                    const models = Array.isArray(data.models) ? data.models : [];
+                    for (const m of models) {
+                        const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+                        if (methods.includes("generateContent") && typeof m.name === "string") {
+                            lista.push(m.name.replace(/^models\//, ""));
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            for (const p of POZNATI_MODELI) {
+                if (!lista.includes(p)) {
+                    lista.push(p);
+                }
+            }
+            return lista;
+        }
+
+        async function pozoviGeminiModel(apiKey, model, payload) {
+            const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
+            const response = await fetch(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (text) {
+                    return { ok: true, text: text };
+                }
+                return { ok: false, error: "Prazan odgovor modela" };
+            }
+
+            const errObj = await response.json().catch(() => ({}));
+            return {
+                ok: false,
+                status: response.status,
+                error: errObj.error?.message || ("API Status " + response.status)
+            };
+        }
+
         async function pokreniAnalizu() {
             const rawText = document.getElementById("rawText").value.trim();
             const kvota1Val = parseFloat(document.getElementById("kvota1").value);
@@ -582,7 +678,7 @@
                 "Zadatak ti je da na osnovu unetog sirovog teksta i unetih kvota izvučeš precizne statističke parametre i generišeš analizu.",
                 "Sve tekstualne analize moraju biti napisane isključivo na srpskom jeziku i ekavicom. Stil mora biti stručan, direktan i koristan za kladioničare.",
                 "",
-                "OBAVEZAN FORMAT TEKSTA (vrati tačno ovakvu strukturu u polju \"analiza_tekst\"):",
+                "OBAVEZAN FORMAT TEKSTA (vrati tačno ovakvu strukturu u polju "analiza_tekst"):",
                 "[Ime Domaćina] - [Ime Gosta]",
                 "[Datum] - [Vreme]",
                 "[Naziv Lige/Takmičenja]",
@@ -605,18 +701,19 @@
                 "",
                 "Vrati isključivo validan JSON objekat sa sledećim poljima:",
                 "{",
-                "  \"domacin_ime\": \"Ime domaćeg tima\",",
-                "  \"gost_ime\": \"Ime gostujućeg tima\",",
-                "  \"pobeda_domacin\": 55.5,",
-                "  \"pobeda_gost\": 44.5,",
-                "  \"napad_domacin\": 8.5, \"napad_gost\": 7.2,",
-                "  \"odbrana_domacin\": 6.8, \"odbrana_gost\": 8.0,",
-                "  \"sut_domacin\": 7.5, \"sut_gost\": 8.2,",
-                "  \"skok_domacin\": 7.0, \"skok_gost\": 9.0,",
-                "  \"forma_domacin\": 6.5, \"forma_gost\": 8.5,",
-                "  \"analiza_tekst\": \"Ceo formatirani tekst analize tačno po šablonu...\"",
+                "  "domacin_ime": "Ime domaćeg tima",",
+                "  "gost_ime": "Ime gostujućeg tima",",
+                "  "pobeda_domacin": 55.5,",
+                "  "pobeda_gost": 44.5,",
+                "  "napad_domacin": 8.5, "napad_gost": 7.2,",
+                "  "odbrana_domacin": 6.8, "odbrana_gost": 8.0,",
+                "  "sut_domacin": 7.5, "sut_gost": 8.2,",
+                "  "skok_domacin": 7.0, "skok_gost": 9.0,",
+                "  "forma_domacin": 6.5, "forma_gost": 8.5,",
+                "  "analiza_tekst": "Ceo formatirani tekst analize tačno po šablonu..."",
                 "}"
-            ].join("\n");
+            ].join("
+");
 
             const userQuery = [
                 "Sirovi tekst meča:",
@@ -625,45 +722,64 @@
                 "Kvote iz kladionice:",
                 "Kvota na Domaćina: " + kvota1Val,
                 "Kvota na Gosta: " + kvota2Val
-            ].join("\n");
+            ].join("
+");
 
-            const modeli = ["gemini-3.8-flash", "gemini-3.8-pro"];
+            document.getElementById("loaderStatus").innerText = "Proveravam dostupne Gemini modele za tvoj API ključ...";
+            const kandidati = await pribaviListuModela(apiKey);
+            const preferirani = (ucitajModelIzMemorije() || document.getElementById("rucnoModel").value.trim()).replace(/^models\//, "");
+
+            const redosledModela = [];
+            if (preferirani) redosledModela.push(preferirani);
+            for (const m of kandidati) {
+                if (!redosledModela.includes(m)) redosledModela.push(m);
+            }
+
             let uspeh = false;
             let resultText = "";
+            let korisceniModel = "";
             let zadnjaGreska = "";
 
-            for (const model of modeli) {
-                if (uspeh) break;
-                try {
-                    document.getElementById("loaderStatus").innerText = "Uspostavljam vezu sa modelom: " + model + "...";
-                    const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);
-                    const response = await fetch(url, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            contents: [{
-                                parts: [{ text: systemPrompt + "\n\nSada izvrši sledeći zahtev:\n" + userQuery }]
-                            }],
-                            generationConfig: {
-                                temperature: 0.3,
-                                responseMimeType: "application/json"
-                            }
-                        })
-                    });
+            for (const model of redosledModela) {
+                document.getElementById("loaderStatus").innerText = "Testiram model: " + model + "...";
 
-                    if (response.ok) {
-                        const data = await response.json();
-                        resultText = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
-                        if (resultText) {
-                            uspeh = true;
-                            break;
-                        }
-                    } else {
-                        const errObj = await response.json().catch(() => ({}));
-                        zadnjaGreska = errObj.error?.message || ("API Status " + response.status);
+                let pokusaj = await pozoviGeminiModel(apiKey, model, {
+                    contents: [{
+                        parts: [{ text: systemPrompt + "
+
+Sada izvrši sledeći zahtev:
+" + userQuery }]
+                    }],
+                    generationConfig: {
+                        temperature: 0.3,
+                        responseMimeType: "application/json"
                     }
-                } catch (err) {
-                    zadnjaGreska = err.message;
+                });
+
+                if (!pokusaj.ok) {
+                    pokusaj = await pozoviGeminiModel(apiKey, model, {
+                        contents: [{
+                            parts: [{ text: systemPrompt + "
+
+Sada izvrši sledeći zahtev:
+" + userQuery }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.3
+                        }
+                    });
+                }
+
+                if (pokusaj.ok && pokusaj.text) {
+                    uspeh = true;
+                    resultText = pokusaj.text;
+                    korisceniModel = model;
+                    break;
+                }
+
+                zadnjaGreska = pokusaj.error || "Nepoznata greška";
+                if (pokusaj.status === 400 && zadnjaGreska.toLowerCase().includes("api key")) {
+                    break;
                 }
             }
 
@@ -713,6 +829,7 @@
                 valueElem.className = "text-sm font-black " + valueBoja;
 
                 document.getElementById("konacnaAnaliza").innerText = analiziranPodatak.analiza_tekst || resultText;
+                document.getElementById("aktivniModelFooter").innerHTML = '<i class="fa-solid fa-bolt text-brand-orange"></i> Aktivan model: ' + korisceniModel;
 
                 iscrtajGrafikon(
                     analiziranPodatak.domacin_ime || "Domaćin",
@@ -735,7 +852,7 @@
 
                 document.getElementById("loaderAnalize").classList.add("hidden");
                 document.getElementById("rezultatiKontejner").classList.remove("hidden");
-                prikaziObavestenje("Košarkaška analiza je uspešno generisana!", "green");
+                prikaziObavestenje("Analiza uspešno generisana (" + korisceniModel + ")!", "green");
 
             } catch (err) {
                 document.getElementById("loaderAnalize").classList.add("hidden");
