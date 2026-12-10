@@ -1,722 +1,792 @@
-parts = [
-    '<!DOCTYPE html>',
-    '<html lang="sr">',
-    '<head>',
-    '    <meta charset="UTF-8">',
-    '    <meta name="viewport" content="width=device-width, initial-scale=1.0">',
-    '    <title>Košarkaški analizator pro</title>',
-    '    <meta name="apple-mobile-web-app-capable" content="yes">',
-    '    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
-    '    <meta name="apple-mobile-web-app-title" content="Košarka analize">',
-    '    <link rel="apple-touch-icon" href="https://img.icons8.com/color/192/basketball.png">',
-    '    <script src="https://cdn.tailwindcss.com"></script>',
-    '    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">',
-    '    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>',
-    '    <script>',
-    '        tailwind.config = {',
-    '            theme: {',
-    '                extend: {',
-    '                    colors: {',
-    '                        brand: {',
-    '                            black: "#080707",',
-    '                            dark: "#12100e",',
-    '                            card: "#1a1714",',
-    '                            orange: "#f97316",',
-    '                            amber: "#d97706",',
-    '                            accent: "#ff781f"',
-    '                        }',
-    '                    }',
-    '                }',
-    '            }',
-    '        };',
-    '    </script>',
-    '    <style>',
-    '        ::-webkit-scrollbar { width: 6px; height: 6px; }',
-    '        ::-webkit-scrollbar-track { background: #12100e; }',
-    '        ::-webkit-scrollbar-thumb { background: #d97706; border-radius: 3px; }',
-    '        ::-webkit-scrollbar-thumb:hover { background: #f97316; }',
-    '    </style>',
-    '</head>',
-    '<body class="bg-brand-black text-neutral-100 min-h-screen font-sans flex flex-col justify-between">',
-    '    <header class="bg-brand-dark/95 border-b border-neutral-800 sticky top-0 z-40 backdrop-blur-md px-4 py-3">',
-    '        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-3">',
-    '            <div class="flex items-center gap-3">',
-    '                <div class="bg-gradient-to-br from-brand-orange to-brand-amber p-2 rounded-xl text-neutral-950 shadow-md shadow-brand-orange/20">',
-    '                    <i class="fa-solid fa-basketball text-2xl animate-bounce"></i>',
-    '                </div>',
-    '                <div>',
-    '                    <h1 class="text-xl font-black tracking-wide uppercase flex items-center gap-2">',
-    '                        Košarkaški analizator <span class="text-xs bg-brand-orange text-neutral-950 font-bold px-1.5 py-0.5 rounded">PRO</span>',
-    '                    </h1>',
-    '                    <p class="text-xs text-neutral-400">Pametni kalkulator & AI PWA aplikacija</p>',
-    '                </div>',
-    '            </div>',
-    '            <div class="flex items-center gap-2">',
-    '                <button type="button" id="btnInstalirajHeader" onclick="pokreniPWAInstalaciju()" class="bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-xs text-neutral-300 px-3 py-2 rounded-lg transition-all flex items-center gap-2 shadow-lg">',
-    '                    <i class="fa-solid fa-cloud-arrow-down text-brand-orange"></i> Instaliraj app 📱',
-    '                </button>',
-    '                <button type="button" id="btnOtvoriPostavke" onclick="otvoriPostavke()" class="bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold text-xs px-3 py-2 rounded-lg transition-all flex items-center gap-2 shadow-lg shadow-brand-orange/10">',
-    '                    <i class="fa-solid fa-gears text-sm"></i> Podešavanja ⚙️',
-    '                </button>',
-    '            </div>',
-    '        </div>',
-    '    </header>',
-    '    <main class="max-w-7xl mx-auto p-4 w-full flex-grow grid grid-cols-1 lg:grid-cols-12 gap-6">',
-    '        <div class="lg:col-span-5 flex flex-col gap-6">',
-    '            <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl">',
-    '                <div class="flex justify-between items-center mb-4">',
-    '                    <h2 class="text-lg font-bold flex items-center gap-2 text-brand-orange">',
-    '                        <i class="fa-solid fa-keyboard text-brand-orange"></i> Unos podataka i kvota',
-    '                    </h2>',
-    '                    <button type="button" onclick="ucitajPrimerMeca()" class="text-xs bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-brand-orange font-bold py-1.5 px-3 rounded-lg transition-all flex items-center gap-1.5">',
-    '                        <i class="fa-solid fa-bolt"></i> Primer meča',
-    '                    </button>',
-    '                </div>',
-    '                <div class="grid grid-cols-2 gap-4 mb-4">',
-    '                    <div>',
-    '                        <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Kvota na domaćina (1)</label>',
-    '                        <div class="relative">',
-    '                            <span class="absolute left-3.5 top-2.5 text-neutral-500 text-xs">1</span>',
-    '                            <input type="number" id="kvota1" step="0.01" min="1.01" placeholder="npr. 1.85" class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-xl pl-8 pr-3 py-2 text-sm text-white font-bold outline-none transition-all">',
-    '                        </div>',
-    '                    </div>',
-    '                    <div>',
-    '                        <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Kvota na gosta (2)</label>',
-    '                        <div class="relative">',
-    '                            <span class="absolute left-3.5 top-2.5 text-neutral-500 text-xs">2</span>',
-    '                            <input type="number" id="kvota2" step="0.01" min="1.01" placeholder="npr. 1.95" class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-xl pl-8 pr-3 py-2 text-sm text-white font-bold outline-none transition-all">',
-    '                        </div>',
-    '                    </div>',
-    '                </div>',
-    '                <div class="mb-5">',
-    '                    <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1.5">Kopirani tekst sa sajta (Flashscore, Sofascore, Vesti, Forma...)</label>',
-    '                    <textarea id="rawText" rows="10" placeholder="Kopiraj i zalepi sve podatke o meču koje nađeš..." class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-xl p-3 text-sm text-white outline-none transition-all resize-none font-mono placeholder:text-neutral-600"></textarea>',
-    '                </div>',
-    '                <button type="button" id="btnAnaliziraj" onclick="pokreniAnalizu()" class="w-full bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-black py-3.5 px-5 rounded-xl shadow-lg shadow-brand-orange/10 transition-all transform active:scale-95 flex items-center justify-center gap-2 text-sm uppercase tracking-wide">',
-    '                    <i class="fa-solid fa-brain"></i> Pokreni košarkašku AI analizu',
-    '                </button>',
-    '            </div>',
-    '            <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl">',
-    '                <h2 class="text-base font-bold flex items-center gap-2 text-brand-orange mb-3">',
-    '                    <i class="fa-solid fa-calculator"></i> Arbitraža & surebet provera',
-    '                </h2>',
-    '                <div class="grid grid-cols-2 gap-3 mb-4">',
-    '                    <div>',
-    '                        <input type="number" id="arbKvota1" step="0.01" placeholder="Kvota 1" class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-lg p-2 text-xs text-white outline-none transition-all" oninput="izracunajArbitrazu()">',
-    '                    </div>',
-    '                    <div>',
-    '                        <input type="number" id="arbKvota2" step="0.01" placeholder="Kvota 2" class="w-full bg-brand-dark/80 border border-neutral-800 focus:border-brand-orange rounded-lg p-2 text-xs text-white outline-none transition-all" oninput="izracunajArbitrazu()">',
-    '                    </div>',
-    '                </div>',
-    '                <div id="arbRezultat" class="bg-brand-dark/80 border border-neutral-800 rounded-xl p-3 text-center text-xs text-neutral-400">',
-    '                    Unesi obe kvote da proveriš da li postoji siguran profit (Surebet).',
-    '                </div>',
-    '            </div>',
-    '        </div>',
-    '        <div class="lg:col-span-7 flex flex-col gap-6">',
-    '            <div id="praznoStanje" class="bg-brand-card border border-neutral-800/80 rounded-2xl p-10 flex flex-col items-center justify-center text-center shadow-xl flex-grow min-h-[400px]">',
-    '                <div class="bg-neutral-900 border border-neutral-800 p-6 rounded-full text-brand-orange mb-4">',
-    '                    <i class="fa-solid fa-chart-pie text-4xl animate-pulse"></i>',
-    '                </div>',
-    '                <h3 class="text-xl font-bold mb-2">Spreman za analizu i grafikone</h3>',
-    '                <p class="text-sm text-neutral-400 max-w-md">',
-    '                    Unesi kvote i zalepi kopirane podatke o meču sa leve strane, a zatim klikni na dugme za pokretanje AI analize.',
-    '                </p>',
-    '                <div class="mt-6 text-xs text-neutral-500 bg-brand-dark/50 border border-neutral-800 rounded-lg p-3 max-w-sm">',
-    '                    <i class="fa-solid fa-info-circle text-brand-orange"></i> Aplikacija će automatski iscrtati radarski grafikon i generisati detaljan košarkaški izveštaj po tvom tačnom šablonu!',
-    '                </div>',
-    '            </div>',
-    '            <div id="loaderAnalize" class="bg-brand-card border border-neutral-800/80 rounded-2xl p-10 flex flex-col items-center justify-center text-center shadow-xl flex-grow min-h-[400px] hidden">',
-    '                <div class="relative w-20 h-20 mb-6">',
-    '                    <div class="absolute inset-0 rounded-full border-4 border-neutral-800"></div>',
-    '                    <div class="absolute inset-0 rounded-full border-4 border-t-brand-orange animate-spin"></div>',
-    '                    <i class="fa-solid fa-basketball text-3xl text-brand-orange absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 animate-bounce"></i>',
-    '                </div>',
-    '                <h3 class="text-xl font-bold mb-2" id="loaderNaslov">AI analiza u toku...</h3>',
-    '                <p class="text-sm text-neutral-400 max-w-md" id="loaderStatus">',
-    '                    Povezujemo se sa Google Gemini modelom i obrađujemo statistiku...',
-    '                </p>',
-    '            </div>',
-    '            <div id="rezultatiKontejner" class="hidden flex flex-col gap-6">',
-    '                <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl grid grid-cols-1 md:grid-cols-2 gap-6">',
-    '                    <div class="flex flex-col justify-between">',
-    '                        <div>',
-    '                            <h3 class="text-sm font-semibold uppercase tracking-wider text-neutral-400 mb-3">Statistička procena šansi</h3>',
-    '                            <div class="flex items-center justify-between mb-2">',
-    '                                <span class="text-xs text-neutral-300 font-bold" id="domacinIme">Domaćin</span>',
-    '                                <span class="text-xs text-brand-orange font-bold" id="domacinSansa">50%</span>',
-    '                            </div>',
-    '                            <div class="w-full bg-neutral-900 rounded-full h-3 mb-4 overflow-hidden">',
-    '                                <div id="domacinSansaBar" class="bg-gradient-to-r from-brand-orange to-brand-amber h-full rounded-full" style="width: 50%"></div>',
-    '                            </div>',
-    '                            <div class="flex items-center justify-between mb-2">',
-    '                                <span class="text-xs text-neutral-300 font-bold" id="gostIme">Gost</span>',
-    '                                <span class="text-xs text-neutral-400 font-bold" id="gostSansa">50%</span>',
-    '                            </div>',
-    '                            <div class="w-full bg-neutral-900 rounded-full h-3 mb-5 overflow-hidden">',
-    '                                <div id="gostSansaBar" class="bg-neutral-600 h-full rounded-full" style="width: 50%"></div>',
-    '                            </div>',
-    '                        </div>',
-    '                        <div class="border-t border-neutral-800 pt-4 mt-2">',
-    '                            <h4 class="text-xs uppercase tracking-wider text-neutral-400 mb-2">Kalkulacija margine i isplativosti</h4>',
-    '                            <div class="grid grid-cols-2 gap-3">',
-    '                                <div class="bg-brand-dark p-2.5 rounded-xl border border-neutral-800/60 text-center">',
-    '                                    <span class="block text-[10px] uppercase text-neutral-500 mb-0.5">Margina kladionice</span>',
-    '                                    <span class="text-sm font-black text-neutral-200" id="statMargina">0.00%</span>',
-    '                                </div>',
-    '                                <div class="bg-brand-dark p-2.5 rounded-xl border border-neutral-800/60 text-center">',
-    '                                    <span class="block text-[10px] uppercase text-neutral-500 mb-0.5">Vrednost (Value bet)</span>',
-    '                                    <span class="text-sm font-black text-green-400" id="statValue">Nema</span>',
-    '                                </div>',
-    '                            </div>',
-    '                        </div>',
-    '                    </div>',
-    '                    <div class="flex flex-col items-center justify-center">',
-    '                        <span class="text-xs font-semibold uppercase text-neutral-400 mb-2">Poređenje ključnih atributa</span>',
-    '                        <div class="w-full max-w-[280px] aspect-square relative">',
-    '                            <canvas id="radarChart"></canvas>',
-    '                        </div>',
-    '                    </div>',
-    '                </div>',
-    '                <div class="bg-brand-card border border-neutral-800/80 rounded-2xl p-5 shadow-xl">',
-    '                    <div class="flex justify-between items-center mb-4 border-b border-neutral-800 pb-3">',
-    '                        <h3 class="text-base font-bold flex items-center gap-2 text-brand-orange">',
-    '                            <i class="fa-solid fa-paste"></i> Profesionalna tekstualna analiza',
-    '                        </h3>',
-    '                        <button type="button" onclick="kopirajIzvestaj()" class="bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-extrabold text-xs py-2 px-3.5 rounded-lg transition-all flex items-center gap-1.5 shadow-md">',
-    '                            <i class="fa-solid fa-copy"></i> Kopiraj analizu',
-    '                        </button>',
-    '                    </div>',
-    '                    <div class="bg-brand-dark border border-neutral-800 rounded-xl p-4 font-mono text-xs sm:text-sm text-neutral-200 leading-relaxed max-h-[450px] overflow-y-auto whitespace-pre-wrap select-all focus:outline-none" id="konacnaAnaliza" tabindex="0">',
-    '                        Generisanje analize...',
-    '                    </div>',
-    '                </div>',
-    '            </div>',
-    '        </div>',
-    '    </main>',
-    '    <footer class="bg-brand-dark/80 border-t border-neutral-800/80 px-4 py-4 mt-8 text-center text-xs text-neutral-500">',
-    '        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">',
-    '            <span>&copy; 2026 Košarkaški analizator pro • Sva prava zadržana</span>',
-    '            <span class="flex items-center gap-1.5" id="aktivniModelFooter"><i class="fa-solid fa-bolt text-brand-orange"></i> Auto-detekcija Gemini modela</span>',
-    '        </div>
-    '    </footer>',
-    '    <div id="modalPostavke" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">',
-    '        <div class="bg-brand-card border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">',
-    '            <div class="bg-brand-dark px-5 py-4 border-b border-neutral-800 flex justify-between items-center">',
-    '                <h3 class="font-bold flex items-center gap-2 text-brand-orange">',
-    '                    <i class="fa-solid fa-gears"></i> API podešavanja',
-    '                </h3>',
-    '                <button type="button" id="btnZatvoriPostavke" onclick="zatvoriPostavke()" class="text-neutral-500 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>',
-    '            </div>',
-    '            <div class="p-5">',
-    '                <p class="text-xs text-neutral-400 mb-4 leading-relaxed">',
-    '                    Unesi svoj Gemini API ključ. Aplikacija će automatski proveriti sve modele dostupne na tvom ključu i koristiti prvi ispravan model.',
-    '                </p>',
-    '                <div class="mb-4">',
-    '                    <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Gemini API ključ</label>',
-    '                    <input type="text" id="apiKljucevic" autocomplete="off" placeholder="Nalepi ključ ovde..." class="w-full bg-brand-dark border border-neutral-800 focus:border-brand-orange rounded-xl px-3 py-2 text-sm text-white outline-none font-mono">',
-    '                </div>',
-    '                <div class="mb-4">',
-    '                    <label class="block text-xs text-neutral-400 uppercase font-semibold mb-1">Preferirani model (opciono)</label>',
-    '                    <input type="text" id="rucnoModel" autocomplete="off" placeholder="Automatski (ostavi prazno za auto-izbor)" class="w-full bg-brand-dark border border-neutral-800 focus:border-brand-orange rounded-xl px-3 py-2 text-xs text-white outline-none font-mono">',
-    '                </div>',
-    '                <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer" class="text-xs text-brand-orange font-bold hover:underline flex items-center gap-1 mb-5">',
-    '                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Otvori Google AI Studio za API ključ',
-    '                </a>',
-    '                <div class="flex gap-3">',
-    '                    <button type="button" id="btnSacuvajPostavke" onclick="sacuvajPostavke()" class="flex-1 bg-gradient-to-r from-brand-orange to-brand-amber hover:from-brand-orange hover:to-orange-500 text-neutral-950 font-bold py-2.5 rounded-xl transition-all text-xs uppercase tracking-wider">Sačuvaj</button>',
-    '                    <button type="button" id="btnObrisiPostavke" onclick="obrisiPostavke()" class="bg-neutral-900 border border-neutral-800 hover:bg-neutral-800 text-neutral-400 hover:text-red-400 font-bold py-2.5 px-4 rounded-xl transition-all text-xs uppercase">Obriši</button>',
-    '                </div>',
-    '            </div>',
-    '        </div>',
-    '    </div>',
-    '    <div id="modalInstalacija" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">',
-    '        <div class="bg-brand-card border border-neutral-800 rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">',
-    '            <div class="bg-brand-dark px-5 py-4 border-b border-neutral-800 flex justify-between items-center">',
-    '                <h3 class="font-bold flex items-center gap-2 text-brand-orange">',
-    '                    <i class="fa-solid fa-mobile-screen-button"></i> Kako instalirati aplikaciju',
-    '                </h3>',
-    '                <button type="button" onclick="zatvoriInstalaciju()" class="text-neutral-500 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>',
-    '            </div>',
-    '            <div class="p-5 space-y-4">',
-    '                <div class="flex gap-3">',
-    '                    <div class="bg-neutral-900 p-2.5 rounded-lg text-brand-orange self-start"><i class="fa-brands fa-chrome text-lg"></i></div>',
-    '                    <div>',
-    '                        <h4 class="text-xs font-bold uppercase text-white mb-0.5">Računar (Chrome / Edge / Opera)</h4>',
-    '                        <p class="text-xs text-neutral-400 leading-relaxed">U vrhu pretraživača klikni na <b class="text-brand-orange">"Instaliraj aplikaciju"</b> ili u meniju izaberi instalaciju.</p>',
-    '                    </div>',
-    '                </div>',
-    '                <div class="flex gap-3 border-t border-neutral-800/60 pt-4">',
-    '                    <div class="bg-neutral-900 p-2.5 rounded-lg text-brand-orange self-start"><i class="fa-brands fa-android text-lg"></i></div>',
-    '                    <div>',
-    '                        <h4 class="text-xs font-bold uppercase text-white mb-0.5">Android (Google Chrome)</h4>',
-    '                        <p class="text-xs text-neutral-400 leading-relaxed">Klikni na 3 tačkice u gornjem desnom uglu i izaberi <b class="text-brand-orange">"Instaliraj aplikaciju"</b> ili "Dodaj na početni ekran".</p>',
-    '                    </div>',
-    '                </div>',
-    '                <div class="flex gap-3 border-t border-neutral-800/60 pt-4">',
-    '                    <div class="bg-neutral-900 p-2.5 rounded-lg text-brand-orange self-start"><i class="fa-brands fa-apple text-lg"></i></div>',
-    '                    <div>',
-    '                        <h4 class="text-xs font-bold uppercase text-white mb-0.5">iPhone / iPad (Safari)</h4>',
-    '                        <p class="text-xs text-neutral-400 leading-relaxed">U Safariju klikni <b class="text-brand-orange">"Podeli"</b> (Share) i izaberi <b class="text-brand-orange">"Dodaj na početni ekran"</b>.</p>',
-    '                    </div>',
-    '                </div>',
-    '            </div>',
-    '        </div>',
-    '    </div>',
-    '    <div id="toastObavestenje" class="fixed bottom-4 right-4 bg-neutral-950 border border-neutral-800 rounded-xl px-4 py-3 shadow-2xl z-50 transform translate-y-10 opacity-0 transition-all duration-300 flex items-center gap-3 max-w-sm">',
-    '        <span id="toastIkona" class="text-brand-orange"><i class="fa-solid fa-circle-info"></i></span>',
-    '        <span id="toastTekst" class="text-xs font-medium leading-relaxed">Uspostavljeno!</span>',
-    '    </div>',
-    '    <script>',
-    '        window.__memApiKey = "";',
-    '        window.__memModel = "";',
-    '        let radarChartInstance = null;',
-    '        let deferredPrompt = null;',
-    '        const POZNATI_MODELI = [',
-    '            "gemini-4-hydrogen",',
-    '            "gemini-4-neon",',
-    '            "gemini-4-carbon",',
-    '            "gemini-3.8-flash",',
-    '            "gemini-3.8-pro",',
-    '            "gemini-3.5-flash-lite",',
-    '            "gemini-2.5-flash",',
-    '            "gemini-2.5-pro",',
-    '            "gemini-2.0-flash"',
-    '        ];',
-    '        function ucitajKljucIzMemorije() {',
-    '            try {',
-    '                const k = window.localStorage.getItem("gemini_api_key");',
-    '                if (k) window.__memApiKey = k;',
-    '            } catch (e) {}',
-    '            return window.__memApiKey;',
-    '        }',
-    '        function sacuvajKljucUMemoriju(kljuc) {',
-    '            window.__memApiKey = kljuc;',
-    '            try { window.localStorage.setItem("gemini_api_key", kljuc); } catch (e) {}',
-    '        }',
-    '        function obrisiKljucIzMemorije() {',
-    '            window.__memApiKey = "";',
-    '            try { window.localStorage.removeItem("gemini_api_key"); } catch (e) {}',
-    '        }',
-    '        function ucitajModelIzMemorije() {',
-    '            try {',
-    '                const m = window.localStorage.getItem("gemini_preferred_model");',
-    '                if (m) window.__memModel = m;',
-    '            } catch (e) {}',
-    '            return window.__memModel;',
-    '        }',
-    '        function sacuvajModelUMemoriju(model) {',
-    '            window.__memModel = model;',
-    '            try {',
-    '                if (model) window.localStorage.setItem("gemini_preferred_model", model);',
-    '                else window.localStorage.removeItem("gemini_preferred_model");',
-    '            } catch (e) {}',
-    '        }',
-    '        (function() {',
-    '            if (!window.location.protocol.startsWith("http")) return;',
-    '            try {',
-    '                const myManifest = {',
-    '                    short_name: "Košarka analize",',
-    '                    name: "Košarkaški analizator pro",',
-    '                    icons: [',
-    '                        { src: "https://img.icons8.com/color/192/basketball.png", type: "image/png", sizes: "192x192" },',
-    '                        { src: "https://img.icons8.com/color/512/basketball.png", type: "image/png", sizes: "512x512" }',
-    '                    ],',
-    '                    start_url: ".",',
-    '                    background_color: "#080707",',
-    '                    theme_color: "#12100e",',
-    '                    display: "standalone",',
-    '                    orientation: "portrait"',
-    '                };',
-    '                const blob = new Blob([JSON.stringify(myManifest)], { type: "application/json" });',
-    '                const manifestURL = URL.createObjectURL(blob);',
-    '                const relManifest = document.createElement("link");',
-    '                relManifest.setAttribute("rel", "manifest");',
-    '                relManifest.setAttribute("href", manifestURL);',
-    '                document.head.appendChild(relManifest);',
-    '                if ("serviceWorker" in navigator) {',
-    '                    window.addEventListener("load", () => {',
-    '                        const swCode = "self.addEventListener(\'install\', () => self.skipWaiting()); self.addEventListener(\'activate\', (e) => e.waitUntil(clients.claim())); self.addEventListener(\'fetch\', (e) => e.respondWith(fetch(e.request).catch(() => caches.match(e.request))));";',
-    '                        const swBlob = new Blob([swCode], { type: "text/javascript" });',
-    '                        const swUrl = URL.createObjectURL(swBlob);',
-    '                        navigator.serviceWorker.register(swUrl).catch(() => {});',
-    '                    });',
-    '                }',
-    '            } catch (e) {}',
-    '        })();',
-    '        window.addEventListener("beforeinstallprompt", (e) => {',
-    '            e.preventDefault();',
-    '            deferredPrompt = e;',
-    '        });',
-    '        function pokreniPWAInstalaciju() {',
-    '            if (deferredPrompt) {',
-    '                deferredPrompt.prompt();',
-    '                deferredPrompt.userChoice.then((choiceResult) => {',
-    '                    if (choiceResult.outcome === "accepted") {',
-    '                        prikaziObavestenje("Hvala na instalaciji! Aplikacija je dodata.", "green");',
-    '                    }',
-    '                    deferredPrompt = null;',
-    '                });',
-    '            } else {',
-    '                otvoriInstalaciju();',
-    '            }',
-    '        }',
-    '        function prikaziObavestenje(poruka, tip) {',
-    '            const toast = document.getElementById("toastObavestenje");',
-    '            const tekst = document.getElementById("toastTekst");',
-    '            const ikona = document.getElementById("toastIkona");',
-    '            tekst.innerText = poruka;',
-    '            if (tip === "red") {',
-    '                ikona.innerHTML = "<i class=\\"fa-solid fa-triangle-exclamation text-red-500 text-lg\\"></i>";',
-    '            } else if (tip === "green") {',
-    '                ikona.innerHTML = "<i class=\\"fa-solid fa-circle-check text-green-500 text-lg\\"></i>";',
-    '            } else {',
-    '                ikona.innerHTML = "<i class=\\"fa-solid fa-basketball text-brand-orange text-lg animate-spin\\"></i>";',
-    '            }',
-    '            toast.classList.remove("translate-y-10", "opacity-0");',
-    '            setTimeout(() => { toast.classList.add("translate-y-10", "opacity-0"); }, 6000);',
-    '        }',
-    '        function otvoriPostavke() {',
-    '            const m = document.getElementById("modalPostavke");',
-    '            if (!m) return;',
-    '            const sacuvani = ucitajKljucIzMemorije();',
-    '            const inpKey = document.getElementById("apiKljucevic");',
-    '            const inpMod = document.getElementById("rucnoModel");',
-    '            if (inpKey && sacuvani) inpKey.value = sacuvani;',
-    '            if (inpMod) inpMod.value = ucitajModelIzMemorije();',
-    '            m.classList.remove("hidden");',
-    '        }',
-    '        function zatvoriPostavke() {',
-    '            const m = document.getElementById("modalPostavke");',
-    '            if (m) m.classList.add("hidden");',
-    '        }',
-    '        function otvoriInstalaciju() {',
-    '            const m = document.getElementById("modalInstalacija");',
-    '            if (m) m.classList.remove("hidden");',
-    '        }',
-    '        function zatvoriInstalaciju() {',
-    '            const m = document.getElementById("modalInstalacija");',
-    '            if (m) m.classList.add("hidden");',
-    '        }',
-    '        function sacuvajPostavke() {',
-    '            const inpKey = document.getElementById("apiKljucevic");',
-    '            const inpMod = document.getElementById("rucnoModel");',
-    '            const kljuc = inpKey ? inpKey.value.trim() : "";',
-    '            const model = inpMod ? inpMod.value.trim().replace(/^models\\//, "") : "";',
-    '            if (!kljuc) {',
-    '                prikaziObavestenje("Polje za API ključ ne može biti prazno.", "red");',
-    '                return;',
-    '            }',
-    '            sacuvajKljucUMemoriju(kljuc);',
-    '            sacuvajModelUMemoriju(model);',
-    '            prikaziObavestenje("Podešavanja sačuvana!", "green");',
-    '            zatvoriPostavke();',
-    '        }',
-    '        function obrisiPostavke() {',
-    '            obrisiKljucIzMemorije();',
-    '            sacuvajModelUMemoriju("");',
-    '            const inpKey = document.getElementById("apiKljucevic");',
-    '            const inpMod = document.getElementById("rucnoModel");',
-    '            if (inpKey) inpKey.value = "";',
-    '            if (inpMod) inpMod.value = "";',
-    '            prikaziObavestenje("API ključ uklonjen.", "red");',
-    '        }',
-    '        document.addEventListener("DOMContentLoaded", () => {',
-    '            const bOpen = document.getElementById("btnOtvoriPostavke");',
-    '            const bSave = document.getElementById("btnSacuvajPostavke");',
-    '            const bDel = document.getElementById("btnObrisiPostavke");',
-    '            const bClose = document.getElementById("btnZatvoriPostavke");',
-    '            const bRun = document.getElementById("btnAnaliziraj");',
-    '            if (bOpen) bOpen.addEventListener("click", otvoriPostavke);',
-    '            if (bSave) bSave.addEventListener("click", sacuvajPostavke);',
-    '            if (bDel) bDel.addEventListener("click", obrisiPostavke);',
-    '            if (bClose) bClose.addEventListener("click", zatvoriPostavke);',
-    '            if (bRun) bRun.addEventListener("click", pokreniAnalizu);',
-    '            const sacuvaniKljuc = ucitajKljucIzMemorije();',
-    '            const inpKey = document.getElementById("apiKljucevic");',
-    '            if (sacuvaniKljuc && inpKey) inpKey.value = sacuvaniKljuc;',
-    '            const sacuvaniModel = ucitajModelIzMemorije();',
-    '            const inpMod = document.getElementById("rucnoModel");',
-    '            if (sacuvaniModel && inpMod) inpMod.value = sacuvaniModel;',
-    '        });',
-    '        function kopirajIzvestaj() {',
-    '            const analitikaText = document.getElementById("konacnaAnaliza").innerText;',
-    '            if (navigator.clipboard && navigator.clipboard.writeText) {',
-    '                navigator.clipboard.writeText(analitikaText)',
-    '                    .then(() => prikaziObavestenje("Analiza kopirana u privremenu memoriju!", "green"))',
-    '                    .catch(() => fallbackKopiranje(analitikaText));',
-    '            } else {',
-    '                fallbackKopiranje(analitikaText);',
-    '            }',
-    '        }',
-    '        function fallbackKopiranje(text) {',
-    '            const tempTextArea = document.createElement("textarea");',
-    '            tempTextArea.value = text;',
-    '            document.body.appendChild(tempTextArea);',
-    '            tempTextArea.select();',
-    '            try {',
-    '                document.execCommand("copy");',
-    '                prikaziObavestenje("Analiza kopirana u privremenu memoriju!", "green");',
-    '            } catch (err) {',
-    '                prikaziObavestenje("Došlo je do greške prilikom kopiranja.", "red");',
-    '            }',
-    '            document.body.removeChild(tempTextArea);',
-    '        }',
-    '        function ucitajPrimerMeca() {',
-    '            document.getElementById("kvota1").value = "1.80";',
-    '            document.getElementById("kvota2").value = "1.90";',
-    '            document.getElementById("rawText").value = "Barcelona - Murcia\\n02.06.2026. - 19:00\\nACB Liga Endesa - Polufinale Playoffa\\n\\nBarcelona u proseku postiže 85.4 poena po meču, igrajući izuzetno brzu tranzicionu košarku kod kuće gde dobijaju čak 74% mečeva. Međutim, odbrana reketa im slabi u drugom poluvremenu gde dozvoljavaju prosečno 42.1 poena.\\nMurcia se oslanja na agresivnu odbranu i skok igru (prosečno 39.4 skokova po meču). U nizu su od 4 pobede, a u 68% slučajeva pokrivaju hendikep od +5.5 poena na gostovanjima u playoffu. H2H u poslednje vreme je 3-2 za Barcelonu, ali svi mečevi su bili na 1-2 poseda razlike.";',
-    '            prikaziObavestenje("Primer meča uspešno učitan!", "green");',
-    '        }',
-    '        function izracunajArbitrazu() {',
-    '            const k1 = parseFloat(document.getElementById("arbKvota1").value);',
-    '            const k2 = parseFloat(document.getElementById("arbKvota2").value);',
-    '            const arbRez = document.getElementById("arbRezultat");',
-    '            if (!k1 || !k2 || k1 <= 1 || k2 <= 1) {',
-    '                arbRez.innerHTML = "Unesi obe kvote da proveriš da li postoji siguran profit.";',
-    '                arbRez.className = "bg-brand-dark/80 border border-neutral-800 rounded-xl p-3 text-center text-xs text-neutral-400";',
-    '                return;',
-    '            }',
-    '            const procenatPokrica = (1 / k1) + (1 / k2);',
-    '            if (procenatPokrica < 1) {',
-    '                const profitProcenat = ((1 - procenatPokrica) * 100).toFixed(2);',
-    '                const ulog1 = ((1 / k1) / procenatPokrica * 100).toFixed(1);',
-    '                const ulog2 = ((1 / k2) / procenatPokrica * 100).toFixed(1);',
-    '                arbRez.innerHTML = "<span class=\\"text-green-400 font-bold block mb-1\\">🔥 PRONAĐENA ARBITRAŽA! Profit: " + profitProcenat + "%</span>Uloži: <b class=\\"text-white\\">" + ulog1 + "%</b> na prvu kvotu i <b class=\\"text-white\\">" + ulog2 + "%</b> na drugu kvotu.";',
-    '                arbRez.className = "bg-green-950/40 border border-green-800/80 rounded-xl p-3 text-center text-xs text-green-400";',
-    '            } else {',
-    '                const gubitakProcenat = ((procenatPokrica - 1) * 100).toFixed(2);',
-    '                arbRez.innerHTML = "Nema arbitraže. Gubitak na ovoj kombinaciji iznosi <b>" + gubitakProcenat + "%</b>.";',
-    '                arbRez.className = "bg-brand-dark/80 border border-neutral-800 rounded-xl p-3 text-center text-xs text-neutral-400";',
-    '            }',
-    '        }',
-    '        function extractJSON(text) {',
-    '            try {',
-    '                return JSON.parse(text);',
-    '            } catch (e) {',
-    '                const start = text.indexOf("{");',
-    '                const end = text.lastIndexOf("}");',
-    '                if (start !== -1 && end !== -1) {',
-    '                    return JSON.parse(text.substring(start, end + 1));',
-    '                }',
-    '                throw new Error("Sistemska greška: AI format nije prepoznat.");',
-    '            }',
-    '        }',
-    '        async function pribaviListuModela(apiKey) {',
-    '            const lista = [];',
-    '            try {',
-    '                const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models?key=" + encodeURIComponent(apiKey));',
-    '                if (resp.ok) {',
-    '                    const data = await resp.json();',
-    '                    const models = Array.isArray(data.models) ? data.models : [];',
-    '                    for (const m of models) {',
-    '                        const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];',
-    '                        if (methods.includes("generateContent") && typeof m.name === "string") {',
-    '                            lista.push(m.name.replace(/^models\\//, ""));',
-    '                        }',
-    '                    }',
-    '                }',
-    '            } catch (e) {}',
-    '            for (const p of POZNATI_MODELI) {',
-    '                if (!lista.includes(p)) lista.push(p);',
-    '            }',
-    '            return lista;',
-    '        }',
-    '        async function pozoviGeminiModel(apiKey, model, payload) {',
-    '            const url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey);',
-    '            const response = await fetch(url, {',
-    '                method: "POST",',
-    '                headers: { "Content-Type": "application/json" },',
-    '                body: JSON.stringify(payload)',
-    '            });',
-    '            if (response.ok) {',
-    '                const data = await response.json();',
-    '                const text = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : "";',
-    '                if (text) return { ok: true, text: text };',
-    '                return { ok: false, error: "Prazan odgovor modela" };',
-    '            }',
-    '            const errObj = await response.json().catch(() => ({}));',
-    '            return {',
-    '                ok: false,',
-    '                status: response.status,',
-    '                error: (errObj.error && errObj.error.message) || ("API Status " + response.status)',
-    '            };',
-    '        }',
-    '        function formatirajAnalizuPoSablonu(podaci, kvota1Val, kvota2Val) {',
-    '            const dom = podaci.domacin_ime || "Domaćin";',
-    '            const gost = podaci.gost_ime || "Gost";',
-    '            const datumVreme = podaci.datum_vreme || "Nije navedeno";',
-    '            const liga = podaci.liga || "Košarkaško takmičenje";',
-    '            const opisDom = podaci.opis_domacin || (dom + " beleži prosečne partije na osnovu dostavljenih podataka i kvota.");',
-    '            const opisGost = podaci.opis_gost || (gost + " nastupa u skladu sa trenutnom formom i rasporedom.");',
-    '            const h2h = podaci.h2h || "Međusobni dueli ukazuju na neizvesnu borbu po posedima.";',
-    '            const sinteza = podaci.sinteza || ("kvota " + kvota1Val + " na " + dom + " i " + kvota2Val + " na " + gost + " daju jasan okvir odnosa snaga.");',
-    '            const predlog = podaci.predlog || (dom + " pobeda");',
-    '            const kvotaPredloga = podaci.kvota_predloga || String(kvota1Val);',
-    '            return [',
-    '                dom + " - " + gost,',
-    '                datumVreme,',
-    '                liga,',
-    '                "",',
-    '                dom + " " + opisDom,',
-    '                "",',
-    '                gost + " " + opisGost,',
-    '                h2h,',
-    '                "",',
-    '                "S obzirom na to da " + sinteza,',
-    '                "✅ Predlog: " + predlog,',
-    '                "💰 Kvota: " + kvotaPredloga',
-    '            ].join("\\n");',
-    '        }',
-    '        async function pokreniAnalizu() {',
-    '            const rawText = document.getElementById("rawText").value.trim();',
-    '            const kvota1Val = parseFloat(document.getElementById("kvota1").value);',
-    '            const kvota2Val = parseFloat(document.getElementById("kvota2").value);',
-    '            if (!kvota1Val || !kvota2Val || kvota1Val <= 1 || kvota2Val <= 1) {',
-    '                prikaziObavestenje("Unesi ispravne kvote za oba tima pre analize.", "red");',
-    '                return;',
-    '            }',
-    '            if (!rawText) {',
-    '                prikaziObavestenje("Unesi ili kopiraj podatke o meču.", "red");',
-    '                return;',
-    '            }',
-    '            const inpKey = document.getElementById("apiKljucevic");',
-    '            const apiKey = ucitajKljucIzMemorije() || (inpKey ? inpKey.value.trim() : "");',
-    '            if (!apiKey) {',
-    '                otvoriPostavke();',
-    '                prikaziObavestenje("Unesi svoj Gemini API ključ u Podešavanja da pokreneš analizu!", "red");',
-    '                return;',
-    '            }',
-    '            document.getElementById("praznoStanje").classList.add("hidden");',
-    '            document.getElementById("rezultatiKontejner").classList.add("hidden");',
-    '            document.getElementById("loaderAnalize").classList.remove("hidden");',
-    '            const systemPrompt = "Ti si profesionalni košarkaški analitičar i ekspert za sportsko klađenje. Sav tekst u JSON poljima MORA biti napisan isključivo na srpskom jeziku i ekavicom, bez engleskih reči i bez bullet tačaka.\\n\\nVrati ISKLJUČIVO validan JSON objekat sa tačno ovim ključevima:\\n{\\n  \\"domacin_ime\\": \\"Naziv domaćina\\",\\n  \\"gost_ime\\": \\"Naziv gosta\\",\\n  \\"datum_vreme\\": \\"Datum - Vreme\\",\\n  \\"liga\\": \\"Naziv lige\\",\\n  \\"opis_domacin\\": \\"Analiza domaćina na srpskom ekavicom (forma, poeni, šut, prednosti i mane).\\",\\n  \\"opis_gost\\": \\"Analiza gosta na srpskom ekavicom (forma, odbrana, napad, prednosti i mane).\\",\\n  \\"h2h\\": \\"Međusobni dueli na srpskom ekavicom.\\",\\n  \\"sinteza\\": \\"Logička sinteza na srpskom ekavicom (početak rečenice posle: S obzirom na to da ).\\",\\n  \\"predlog\\": \\"Konkretan košarkaški predlog na srpskom ekavicom\\",\\n  \\"kvota_predloga\\": \\"Kvota predloga\\",\\n  \\"pobeda_domacin\\": 55,\\n  \\"pobeda_gost\\": 45,\\n  \\"napad_domacin\\": 8,\\n  \\"napad_gost\\": 7,\\n  \\"odbrana_domacin\\": 7,\\n  \\"odbrana_gost\\": 8,\\n  \\"sut_domacin\\": 7,\\n  \\"sut_gost\\": 8,\\n  \\"skok_domacin\\": 7,\\n  \\"skok_gost\\": 8,\\n  \\"forma_domacin\\": 7,\\n  \\"forma_gost\\": 8\\n}";',
-    '            const userQuery = "Sirovi tekst meča:\\n" + rawText + "\\n\\nKvote iz kladionice:\\nKvota na Domaćina: " + kvota1Val + "\\nKvota na Gosta: " + kvota2Val;',
-    '            document.getElementById("loaderStatus").innerText = "Proveravam dostupne Gemini modele za tvoj API ključ...";',
-    '            const kandidati = await pribaviListuModela(apiKey);',
-    '            const inpMod = document.getElementById("rucnoModel");',
-    '            const preferirani = (ucitajModelIzMemorije() || (inpMod ? inpMod.value.trim() : "")).replace(/^models\\//, "");',
-    '            const redosledModela = [];',
-    '            if (preferirani) redosledModela.push(preferirani);',
-    '            for (const m of kandidati) {',
-    '                if (!redosledModela.includes(m)) redosledModela.push(m);',
-    '            }',
-    '            let uspeh = false;',
-    '            let resultText = "";',
-    '            let korisceniModel = "";',
-    '            let zadnjaGreska = "";',
-    '            for (const model of redosledModela) {',
-    '                document.getElementById("loaderStatus").innerText = "Testiram model: " + model + "...";',
-    '                let pokusaj = await pozoviGeminiModel(apiKey, model, {',
-    '                    contents: [{ parts: [{ text: systemPrompt + "\\n\\n" + userQuery }] }],',
-    '                    generationConfig: { temperature: 0.3, responseMimeType: "application/json" }',
-    '                });',
-    '                if (!pokusaj.ok) {',
-    '                    pokusaj = await pozoviGeminiModel(apiKey, model, {',
-    '                        contents: [{ parts: [{ text: systemPrompt + "\\n\\n" + userQuery }] }],',
-    '                        generationConfig: { temperature: 0.3 }',
-    '                    });',
-    '                }',
-    '                if (pokusaj.ok && pokusaj.text) {',
-    '                    uspeh = true;',
-    '                    resultText = pokusaj.text;',
-    '                    korisceniModel = model;',
-    '                    break;',
-    '                }',
-    '                zadnjaGreska = pokusaj.error || "Nepoznata greška";',
-    '                if (pokusaj.status === 400 && zadnjaGreska.toLowerCase().includes("api key")) break;',
-    '            }',
-    '            if (!uspeh) {',
-    '                document.getElementById("loaderAnalize").classList.add("hidden");',
-    '                document.getElementById("praznoStanje").classList.remove("hidden");',
-    '                prikaziObavestenje("Greška: " + zadnjaGreska + ". Proveri API ključ i internet vezu.", "red");',
-    '                return;',
-    '            }',
-    '            try {',
-    '                const analiziranPodatak = extractJSON(resultText);',
-    '                document.getElementById("domacinIme").innerText = analiziranPodatak.domacin_ime || "Domaćin";',
-    '                document.getElementById("gostIme").innerText = analiziranPodatak.gost_ime || "Gost";',
-    '                const pDomacin = Math.max(1, Math.min(99, Math.round(Number(analiziranPodatak.pobeda_domacin) || 50)));',
-    '                const pGost = 100 - pDomacin;',
-    '                document.getElementById("domacinSansa").innerText = pDomacin + "%";',
-    '                document.getElementById("gostSansa").innerText = pGost + "%";',
-    '                document.getElementById("domacinSansaBar").style.width = pDomacin + "%";',
-    '                document.getElementById("gostSansaBar").style.width = pGost + "%";',
-    '                const impl1 = 1 / kvota1Val;',
-    '                const impl2 = 1 / kvota2Val;',
-    '                const margina = ((impl1 + impl2) - 1) * 100;',
-    '                document.getElementById("statMargina").innerText = margina.toFixed(2) + "%";',
-    '                const realnaSansa1 = pDomacin / 100;',
-    '                const realnaSansa2 = pGost / 100;',
-    '                let valuePoruka = "Nema prednosti";',
-    '                let valueBoja = "text-neutral-400";',
-    '                if (realnaSansa1 * kvota1Val > 1.05) {',
-    '                    const edge = ((realnaSansa1 * kvota1Val) - 1) * 100;',
-    '                    valuePoruka = "Vrednost na 1 (+" + edge.toFixed(1) + "%)";',
-    '                    valueBoja = "text-green-400";',
-    '                } else if (realnaSansa2 * kvota2Val > 1.05) {',
-    '                    const edge = ((realnaSansa2 * kvota2Val) - 1) * 100;',
-    '                    valuePoruka = "Vrednost na 2 (+" + edge.toFixed(1) + "%)";',
-    '                    valueBoja = "text-green-400";',
-    '                }',
-    '                const valueElem = document.getElementById("statValue");',
-    '                valueElem.innerText = valuePoruka;',
-    '                valueElem.className = "text-sm font-black " + valueBoja;',
-    '                document.getElementById("konacnaAnaliza").innerText = formatirajAnalizuPoSablonu(analiziranPodatak, kvota1Val, kvota2Val);',
-    '                document.getElementById("aktivniModelFooter").innerHTML = "<i class=\\"fa-solid fa-bolt text-brand-orange\\"></i> Aktivan model: " + korisceniModel;',
-    '                iscrtajGrafikon(',
-    '                    analiziranPodatak.domacin_ime || "Domaćin",',
-    '                    analiziranPodatak.gost_ime || "Gost",',
-    '                    [analiziranPodatak.napad_domacin || 5, analiziranPodatak.odbrana_domacin || 5, analiziranPodatak.sut_domacin || 5, analiziranPodatak.skok_domacin || 5, analiziranPodatak.forma_domacin || 5],',
-    '                    [analiziranPodatak.napad_gost || 5, analiziranPodatak.odbrana_gost || 5, analiziranPodatak.sut_gost || 5, analiziranPodatak.skok_gost || 5, analiziranPodatak.forma_gost || 5]',
-    '                );',
-    '                document.getElementById("loaderAnalize").classList.add("hidden");',
-    '                document.getElementById("rezultatiKontejner").classList.remove("hidden");',
-    '                prikaziObavestenje("Analiza uspešno generisana (" + korisceniModel + ")!", "green");',
-    '            } catch (err) {',
-    '                document.getElementById("loaderAnalize").classList.add("hidden");',
-    '                document.getElementById("praznoStanje").classList.remove("hidden");',
-    '                prikaziObavestenje("Greška pri tumačenju AI rezultata. Pokušajte ponovo.", "red");',
-    '            }',
-    '        }',
-    '        function iscrtajGrafikon(domacin, gost, podaciDomacin, podaciGost) {',
-    '            const ctx = document.getElementById("radarChart").getContext("2d");',
-    '            if (radarChartInstance) radarChartInstance.destroy();',
-    '            radarChartInstance = new Chart(ctx, {',
-    '                type: "radar",',
-    '                data: {',
-    '                    labels: ["Napad", "Odbrana", "Šut", "Skok", "Forma"],',
-    '                    datasets: [',
-    '                        { label: domacin, data: podaciDomacin, backgroundColor: "rgba(249, 115, 22, 0.25)", borderColor: "#f97316", borderWidth: 2, pointBackgroundColor: "#f97316", pointHoverBackgroundColor: "#fff" },',
-    '                        { label: gost, data: podaciGost, backgroundColor: "rgba(115, 115, 115, 0.25)", borderColor: "#a3a3a3", borderWidth: 2, pointBackgroundColor: "#a3a3a3", pointHoverBackgroundColor: "#fff" }',
-    '                    ]',
-    '                },',
-    '                options: {',
-    '                    responsive: true,',
-    '                    maintainAspectRatio: false,',
-    '                    plugins: { legend: { labels: { color: "#e5e5e5", font: { size: 10, family: "sans-serif" } } } },',
-    '                    scales: {',
-    '                        r: {',
-    '                            grid: { color: "rgba(255, 255, 255, 0.08)" },',
-    '                            angleLines: { color: "rgba(255, 255, 255, 0.08)" },',
-    '                            pointLabels: { color: "#a3a3a3", font: { size: 10, weight: "bold" } },',
-    '                            ticks: { display: false, stepSize: 2 },',
-    '                            min: 0,',
-    '                            max: 10',
-    '                        }',
-    '                    }',
-    '                }',
-    '            });',
-    '        }',
-    '    </script>',
-    '</body>',
-    '</html>'
-]
+<!DOCTYPE html>
+<html lang="sr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BasketAI Pro | Generator Košarkaških Analiza</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        court: {
+                            950: '#090d16',
+                            900: '#0f172a',
+                            800: '#1e293b',
+                            700: '#334155',
+                        },
+                        hoop: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar for sleek dark look */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(249, 115, 22, 0.2); }
+            50% { box-shadow: 0 0 28px rgba(249, 115, 22, 0.45); }
+        }
+        .glow-btn {
+            animation: pulse-glow 3s infinite;
+        }
+    </style>
+</head>
+<body class="bg-court-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-hoop-500 selection:text-white flex flex-col">
 
-final_html = "\n".join(parts)
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(final_html)
+    <!-- Top Navigation Bar -->
+    <header class="border-b border-slate-800/80 bg-court-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-hoop-500 to-amber-600 flex items-center justify-center shadow-lg shadow-hoop-500/20">
+                    <i data-lucide="dribbble" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        BasketAI <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-hoop-500/15 text-hoop-400 border border-hoop-500/30">PRO</span>
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">AI Kladioničarski Analitičar • Flashscore Parser</p>
+                </div>
+            </div>
 
-assert final_html.count("<script") == final_html.count("</script>")
-assert final_html.count("<div") == final_html.count("</div>")
-print("OK, duzina:", len(final_html))
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Load Demo Data Button -->
+                <button onclick="loadDemoData()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Učitaj primer podataka">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                    <span class="hidden md:inline">Primer (Andorra - Zaragoza)</span>
+                    <span class="md:hidden">Primer</span>
+                </button>
+
+                <!-- API Key Settings Button (For Vercel / GitHub Deployment) -->
+                <button onclick="toggleApiModal(true)" id="apiKeyStatusBtn" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+                    <i data-lucide="key" class="w-4 h-4 text-emerald-400" id="apiKeyIcon"></i>
+                    <span>API Podešavanja</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+            <!-- LEFT COLUMN: INPUTS (5 cols on lg) -->
+            <div class="lg:col-span-5 flex flex-col gap-5">
+                
+                <!-- Flashscore Paste Card -->
+                <div class="glass-panel rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-3">
+                        <label for="flashscoreInput" class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="clipboard-paste" class="w-4 h-4 text-hoop-400"></i>
+                            1. Nalepi podatke sa Flashscore-a
+                        </label>
+                        <button onclick="clearInputs()" class="text-xs text-slate-400 hover:text-rose-400 transition flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Obriši
+                        </button>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-3 leading-relaxed">
+                        Označi i kopiraj (Ctrl+A / Ctrl+C ili selektuj) ceo pregled meča sa Flashscore-a: ligu, timove, datum/vreme, poslednje mečeve (forma), H2H i tabelu.
+                    </p>
+                    <textarea 
+                        id="flashscoreInput" 
+                        rows="10" 
+                        placeholder="Ovde uradi PASTE teksta sa Flashscore stranice meča...&#10;&#10;Npr:&#10;ŠPANIJA: ACB&#10;MoraBanc Andorra - Zaragoza&#10;09.12.2026 20:00&#10;Poslednji mečevi: Andorra...&#10;Međusobni mečevi..."
+                        class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 focus:ring-2 focus:ring-hoop-500/20 text-sm text-slate-200 placeholder-slate-600 p-3.5 transition outline-none resize-y font-mono text-xs leading-relaxed"
+                    ></textarea>
+                </div>
+
+                <!-- Bookmaker Odds Card -->
+                <div class="glass-panel rounded-2xl p-5 shadow-xl">
+                    <div class="flex items-center justify-between mb-1">
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <i data-lucide="coins" class="w-4 h-4 text-hoop-400"></i>
+                            2. Kvote koje daje kladionica
+                        </h2>
+                        <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">AI sam bira predlog</span>
+                    </div>
+                    <p class="text-xs text-slate-400 mb-4">
+                        Unesi kvote iz kladionice. AI će na osnovu statistike i vrednosti kvota sam doneti najpametniji predlog za klađenje.
+                    </p>
+
+                    <!-- Main Moneyline Odds (1 and 2) -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div>
+                            <label for="odds1Input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Kvota 1 (Domaćin) <span class="text-hoop-400">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="odds1Input" 
+                                placeholder="npr. 2.75" 
+                                class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 focus:ring-2 focus:ring-hoop-500/20 text-base font-bold text-amber-400 placeholder-slate-600 px-3.5 py-2.5 transition outline-none"
+                            >
+                        </div>
+
+                        <div>
+                            <label for="odds2Input" class="block text-xs font-medium text-slate-300 mb-1.5">
+                                Kvota 2 (Gost) <span class="text-hoop-400">*</span>
+                            </label>
+                            <input 
+                                type="text" 
+                                id="odds2Input" 
+                                placeholder="npr. 1.43" 
+                                class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 focus:ring-2 focus:ring-hoop-500/20 text-base font-bold text-amber-400 placeholder-slate-600 px-3.5 py-2.5 transition outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Optional Totals / Handicap Odds -->
+                    <div class="grid grid-cols-3 gap-2.5 mb-4 pt-3 border-t border-slate-800/80">
+                        <div>
+                            <label for="pointsLineInput" class="block text-[11px] font-medium text-slate-400 mb-1">
+                                Granica poena
+                            </label>
+                            <input 
+                                type="text" 
+                                id="pointsLineInput" 
+                                placeholder="168.5" 
+                                class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 text-xs font-semibold text-slate-200 placeholder-slate-600 px-3 py-2 transition outline-none"
+                            >
+                        </div>
+                        <div>
+                            <label for="oddsOverInput" class="block text-[11px] font-medium text-slate-400 mb-1">
+                                Više (+) kvota
+                            </label>
+                            <input 
+                                type="text" 
+                                id="oddsOverInput" 
+                                placeholder="1.85" 
+                                class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 text-xs font-semibold text-amber-400 placeholder-slate-600 px-3 py-2 transition outline-none"
+                            >
+                        </div>
+                        <div>
+                            <label for="oddsUnderInput" class="block text-[11px] font-medium text-slate-400 mb-1">
+                                Manje (-) kvota
+                            </label>
+                            <input 
+                                type="text" 
+                                id="oddsUnderInput" 
+                                placeholder="1.85" 
+                                class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 text-xs font-semibold text-amber-400 placeholder-slate-600 px-3 py-2 transition outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Optional Extra Context -->
+                    <div>
+                        <label for="extraNotes" class="block text-xs font-medium text-slate-300 mb-1.5">
+                            Dodatne napomene / ostale kvote (hendikep, izostanci - opciono)
+                        </label>
+                        <input 
+                            type="text" 
+                            id="extraNotes" 
+                            placeholder="npr. Hendikep -5.5 kvota 1.90, domaćinu fali prvi plej..." 
+                            class="w-full rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-hoop-500 focus:ring-2 focus:ring-hoop-500/20 text-xs text-slate-200 placeholder-slate-600 px-3.5 py-2.5 transition outline-none"
+                        >
+                    </div>
+                </div>
+
+                <!-- Generate Action Button -->
+                <button 
+                    id="generateBtn" 
+                    onclick="generateAnalysis()" 
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-hoop-500 via-orange-500 to-amber-500 hover:from-hoop-600 hover:to-amber-600 text-white font-bold text-base shadow-xl shadow-hoop-500/25 transition-all transform active:scale-[0.99] flex items-center justify-center gap-2.5 glow-btn cursor-pointer"
+                >
+                    <i data-lucide="wand-2" class="w-5 h-5"></i>
+                    <span>GENERIŠI KOŠARKAŠKU ANALIZU</span>
+                </button>
+            </div>
+
+            <!-- RIGHT COLUMN: OUTPUT & PREVIEW (7 cols on lg) -->
+            <div class="lg:col-span-7 flex flex-col gap-5">
+                <div class="glass-panel rounded-2xl p-5 sm:p-6 shadow-xl flex flex-col min-h-[540px]">
+                    
+                    <!-- Output Header -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <h2 class="text-sm font-semibold text-white">Gotova Analiza (Spremna za objavu)</h2>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button 
+                                id="regenerateBtn" 
+                                onclick="generateAnalysis()" 
+                                disabled
+                                class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 border border-slate-700 transition flex items-center gap-1.5"
+                                title="Generiši novu varijaciju teksta"
+                            >
+                                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                                <span>Osveži tekst</span>
+                            </button>
+
+                            <button 
+                                id="copyBtn" 
+                                onclick="copyAnalysis()" 
+                                disabled
+                                class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-white shadow-lg shadow-emerald-600/20 transition flex items-center gap-1.5"
+                            >
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>Kopiraj Analizu</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="loadingState" class="hidden flex-1 flex flex-col items-center justify-center py-16 text-center">
+                        <div class="relative w-16 h-16 mb-4">
+                            <div class="absolute inset-0 rounded-full border-4 border-slate-800"></div>
+                            <div class="absolute inset-0 rounded-full border-4 border-hoop-500 border-t-transparent animate-spin"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <i data-lucide="dribbble" class="w-6 h-6 text-hoop-400 animate-bounce"></i>
+                            </div>
+                        </div>
+                        <h3 class="text-base font-semibold text-white mb-1">AI Analizira Statistiku i Formu...</h3>
+                        <p class="text-xs text-slate-400 max-w-xs">Obrada Flashscore rezultata, defanzivnog/ofanzivnog ritma i međusobnih duela.</p>
+                    </div>
+
+                    <!-- Empty State -->
+                    <div id="emptyState" class="flex-1 flex flex-col items-center justify-center py-12 text-center px-4">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center mb-4 text-slate-400">
+                            <i data-lucide="file-text" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="text-base font-semibold text-slate-200 mb-1.5">Ovde će se pojaviti tvoja analiza</h3>
+                        <p class="text-xs text-slate-400 max-w-md leading-relaxed mb-5">
+                            Nalepi podatke sa Flashscore-a sa leve strane, unesi kvotu i klikni na dugme za generisanje. Dobijaš kompletno formatiran tekst spreman za Telegram, Viber, Instagram ili sajt.
+                        </p>
+                        <div class="w-full max-w-md text-left bg-court-950/70 border border-slate-800/90 rounded-xl p-4 text-xs text-slate-400 space-y-1.5 font-mono">
+                            <div class="text-slate-300 font-semibold">Format izlaza:</div>
+                            <div>Tim Domaćin - Tim Gost</div>
+                            <div>DD.MM.GGGG - HH:MM</div>
+                            <div>Takmičenje / Liga</div>
+                            <div class="pt-1 text-slate-500">[4 pasusa detaljne košarkaške analize]</div>
+                            <div class="pt-1 text-emerald-400">✅ Predlog: ...</div>
+                            <div class="text-amber-400">💰 Kvota: ...</div>
+                        </div>
+                    </div>
+
+                    <!-- Result Editor / Output Box -->
+                    <div id="resultContainer" class="hidden flex-1 flex flex-col">
+                        <textarea 
+                            id="outputTextarea" 
+                            rows="18"
+                            class="w-full flex-1 rounded-xl bg-court-950/90 border border-slate-700/80 focus:border-emerald-500/60 focus:ring-2 focus:ring-emerald-500/10 text-sm text-slate-100 p-4 sm:p-5 leading-relaxed outline-none resize-y font-sans"
+                        ></textarea>
+                        <div class="flex items-center justify-between mt-3 text-[11px] text-slate-400">
+                            <span>Možeš direktno izmeniti bilo koju reč u polju iznad pre kopiranja.</span>
+                            <span id="charCount">0 karaktera</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Recent History Section -->
+                <div class="glass-panel rounded-2xl p-4 sm:p-5 shadow-lg">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="history" class="w-3.5 h-3.5 text-hoop-400"></i>
+                            Poslednje generisane analize (Lokalna istorija)
+                        </h3>
+                        <button onclick="clearHistory()" class="text-[11px] text-slate-500 hover:text-rose-400 transition">Obriši istoriju</button>
+                    </div>
+                    <div id="historyList" class="flex flex-col gap-2">
+                        <p class="text-xs text-slate-500 italic">Još uvek nema sačuvanih analiza.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- API Key Modal (Important for GitHub / Vercel static hosting) -->
+    <div id="apiModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-court-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="key-round" class="w-5 h-5 text-hoop-400"></i>
+                    Google Gemini API Ključ
+                </h3>
+                <button onclick="toggleApiModal(false)" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                Kada aplikaciju postaviš na <strong>GitHub / Vercel</strong>, potreban ti je besplatan Google Gemini API ključ kako bi AI generisao analize. Ključ se čuva isključivo u tvom pregledaču (LocalStorage).
+            </p>
+            <div class="mb-4">
+                <label for="customApiKeyInput" class="block text-xs font-medium text-slate-400 mb-1.5">Unesi Gemini API Key (AIzaSy...)</label>
+                <input 
+                    type="password" 
+                    id="customApiKeyInput" 
+                    placeholder="AIzaSy..." 
+                    class="w-full rounded-xl bg-court-950 border border-slate-700 focus:border-hoop-500 text-sm text-white px-3.5 py-2.5 outline-none font-mono"
+                >
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-xs text-hoop-400 hover:underline flex items-center gap-1">
+                    <span>Uzmi besplatan ključ</span>
+                    <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+                <div class="flex items-center gap-2">
+                    <button onclick="removeApiKey()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Ukloni</button>
+                    <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-hoop-500 hover:bg-hoop-600 text-white transition">Sačuvaj ključ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/60 py-4 px-4 text-center text-xs text-slate-500">
+        BasketAI Pro • Optimizovano za GitHub Pages & Vercel • Analize su informativnog karaktera.
+    </footer>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Runtime / Custom API Key handling
+        const runtimeApiKey = ""; // Leave empty for Canvas runtime injection; falls back to localStorage on Vercel/GitHub
+
+        function getEffectiveApiKey() {
+            const savedKey = localStorage.getItem('basketai_gemini_key');
+            if (savedKey && savedKey.trim() !== '') {
+                return savedKey.trim();
+            }
+            return runtimeApiKey;
+        }
+
+        function updateApiKeyIndicator() {
+            const savedKey = localStorage.getItem('basketai_gemini_key');
+            const icon = document.getElementById('apiKeyIcon');
+            if (savedKey && savedKey.trim() !== '') {
+                icon.classList.remove('text-amber-400');
+                icon.classList.add('text-emerald-400');
+            } else {
+                icon.classList.remove('text-emerald-400');
+                icon.classList.add('text-amber-400');
+            }
+        }
+
+        function toggleApiModal(show) {
+            const modal = document.getElementById('apiModal');
+            const input = document.getElementById('customApiKeyInput');
+            if (show) {
+                input.value = localStorage.getItem('basketai_gemini_key') || '';
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveApiKey() {
+            const val = document.getElementById('customApiKeyInput').value.trim();
+            if (val) {
+                localStorage.setItem('basketai_gemini_key', val);
+                showToast('API ključ je uspešno sačuvan u pregledaču.', 'success');
+            } else {
+                localStorage.removeItem('basketai_gemini_key');
+                showToast('API ključ je uklonjen.', 'info');
+            }
+            updateApiKeyIndicator();
+            toggleApiModal(false);
+        }
+
+        function removeApiKey() {
+            localStorage.removeItem('basketai_gemini_key');
+            document.getElementById('customApiKeyInput').value = '';
+            updateApiKeyIndicator();
+            showToast('API ključ je obrisan.', 'info');
+            toggleApiModal(false);
+        }
+
+        // Toast Notification System (No alert() used!)
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-slate-800 border-slate-700 text-slate-100';
+            let iconName = 'info';
+            let iconColor = 'text-sky-400';
+
+            if (type === 'success') {
+                bgClass = 'bg-emerald-950/95 border-emerald-700/80 text-emerald-100';
+                iconName = 'check-circle-2';
+                iconColor = 'text-emerald-400';
+            } else if (type === 'error') {
+                bgClass = 'bg-rose-950/95 border-rose-700/80 text-rose-100';
+                iconName = 'alert-circle';
+                iconColor = 'text-rose-400';
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl backdrop-blur-md text-xs sm:text-sm font-medium transition-all duration-300 transform translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `
+                <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 ${iconColor}"></i>
+                <span class="flex-1">${message}</span>
+            `;
+
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            // Animate in
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // Remove after 4 seconds
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Quick Tip Setter
+        function setQuickTip(tipText) {
+            const tipInput = document.getElementById('tipInput');
+            tipInput.value = tipText;
+            tipInput.focus();
+        }
+
+        // Clear Inputs
+        function clearInputs() {
+            document.getElementById('flashscoreInput').value = '';
+            document.getElementById('odds1Input').value = '';
+            document.getElementById('odds2Input').value = '';
+            document.getElementById('pointsLineInput').value = '';
+            document.getElementById('oddsOverInput').value = '';
+            document.getElementById('oddsUnderInput').value = '';
+            document.getElementById('extraNotes').value = '';
+            showToast('Polja za unos su očišćena.', 'info');
+        }
+
+        // Load Realistic Flashscore Demo Data
+        function loadDemoData() {
+            document.getElementById('flashscoreInput').value = `KOŠARKA - ŠPANIJA: ACB
+MoraBanc Andorra - Basket Zaragoza
+09.12.2026 20:00
+
+Poslednji mečevi: MORA BANC ANDORRA
+06.12.26 ACB Real Madrid - MoraBanc Andorra 116 : 78 (P)
+30.11.26 ACB MoraBanc Andorra - Joventut 86 : 94 (P)
+22.11.26 ACB Valencia - MoraBanc Andorra 98 : 82 (P)
+15.11.26 ACB MoraBanc Andorra - Baskonia 84 : 92 (P)
+08.11.26 ACB Gran Canaria - MoraBanc Andorra 95 : 80 (P)
+01.11.26 ACB MoraBanc Andorra - Manresa 79 : 88 (P)
+
+Poslednji mečevi: BASKET ZARAGOZA
+05.12.26 ACB Basket Zaragoza - Breogan 82 : 87 (P)
+29.11.26 ACB Basket Zaragoza - Unicaja 96 : 91 (D)
+21.11.26 ACB Murcia - Basket Zaragoza 72 : 74 (D)
+14.11.26 ACB Basket Zaragoza - Tenerife 81 : 80 (D)
+07.11.26 ACB Bilbao - Basket Zaragoza 79 : 88 (D)
+
+Međusobni mečevi: MORA BANC ANDORRA - BASKET ZARAGOZA
+12.04.26 ACB Basket Zaragoza - MoraBanc Andorra 94 : 85
+18.11.25 ACB MoraBanc Andorra - Basket Zaragoza 88 : 93
+20.04.25 ACB Basket Zaragoza - MoraBanc Andorra 86 : 79`;
+
+            document.getElementById('odds1Input').value = '2.75';
+            document.getElementById('odds2Input').value = '1.43';
+            document.getElementById('pointsLineInput').value = '172.5';
+            document.getElementById('oddsOverInput').value = '1.85';
+            document.getElementById('oddsUnderInput').value = '1.85';
+            document.getElementById('extraNotes').value = '';
+            showToast('Učitani su primer podaci i kvote! Klikni na "Generiši košarkašku analizu".', 'success');
+        }
+
+        // Exponential Backoff Fetch Helper
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt <= maxRetries; attempt++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        const errBody = await response.text();
+                        // If unauthorized / missing key on external host, throw immediately so user can enter API key
+                        if (response.status === 400 || response.status === 401 || response.status === 403) {
+                            throw new Error(`API_KEY_ERROR:${response.status}:${errBody}`);
+                        }
+                        if (attempt === maxRetries) {
+                            throw new Error(`HTTP greška ${response.status}`);
+                        }
+                    } else {
+                        return await response.json();
+                    }
+                } catch (err) {
+                    if (err.message && err.message.startsWith('API_KEY_ERROR')) {
+                        throw err;
+                    }
+                    if (attempt === maxRetries) {
+                        throw err;
+                    }
+                }
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+        }
+
+        // Main AI Analysis Generation
+        async function generateAnalysis() {
+            const rawData = document.getElementById('flashscoreInput').value.trim();
+            const odds1 = document.getElementById('odds1Input').value.trim();
+            const odds2 = document.getElementById('odds2Input').value.trim();
+            const pointsLine = document.getElementById('pointsLineInput').value.trim();
+            const oddsOver = document.getElementById('oddsOverInput').value.trim();
+            const oddsUnder = document.getElementById('oddsUnderInput').value.trim();
+            const extraNotes = document.getElementById('extraNotes').value.trim();
+
+            if (!rawData) {
+                showToast('Molimo te da prvo nalepiš podatke sa Flashscore-a.', 'error');
+                document.getElementById('flashscoreInput').focus();
+                return;
+            }
+
+            if (!odds1 && !odds2 && !oddsOver && !oddsUnder) {
+                showToast('Unesi bar kvote za konačan ishod (1 i 2) ili poene.', 'error');
+                document.getElementById('odds1Input').focus();
+                return;
+            }
+
+            // UI Loading State
+            const generateBtn = document.getElementById('generateBtn');
+            const regenerateBtn = document.getElementById('regenerateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const emptyState = document.getElementById('emptyState');
+            const resultContainer = document.getElementById('resultContainer');
+            const loadingState = document.getElementById('loadingState');
+
+            generateBtn.disabled = true;
+            regenerateBtn.disabled = true;
+            copyBtn.disabled = true;
+            emptyState.classList.add('hidden');
+            resultContainer.classList.add('hidden');
+            loadingState.classList.remove('hidden');
+
+            const systemPrompt = `Ti si vrhunski, profesionalni sportski novinar i košarkaški kladioničarski analitičar koji piše na besprekornom srpskom jeziku (ekavica, latinica).
+
+Tvoj zadatak je da na osnovu sirovih podataka kopiranih sa Flashscore-a i kvota koje daje kladionica SAMOSTALNO proceniš meč, izabereš NAJSIGURNIJI I NAJVREDNIJI PREDLOG ZA KLAĐENJE (value bet) iz ponuđenih kvota, i napišeš GOTOVU KOŠARKAŠKU ANALIZU u TAČNO određenom formatu i stilu.
+
+STRUKTURA I FORMAT IZLAZA (STROGO POŠTUJ SVAKI RED I RAZMAK):
+[Ime Domaćina] - [Ime Gosta]
+[DD.MM.GGGG - HH:MM]
+[Država i Naziv Lige, npr. Španija ACB Liga ili Evroliga]
+
+[Pasus 1: Analiza domaćeg tima – trenutna forma, niz pobeda/poraza, defanzivni i ofanzivni rejting, ritam igre, ključni rezultati iz dostavljenih podataka sa konkretnim skorovima u zagradi npr. (78:116), prednosti i mane na domaćem parketu. 3 do 4 bogate, stručne rečenice.]
+
+[Pasus 2: Analiza gostujućeg tima – trenutna forma, stil igre, spejsing, šut za tri poena, disciplina na gostovanjima, ključne pobede/porazi iz dostavljenih podataka sa skorovima u zagradi, dubina rostera. 3 do 4 bogate, stručne rečenice.]
+
+[Pasus 3: Međusobni dueli (H2H) i taktičko poklapanje (matchup) – ko ima prednost u poslednjim okršajima, kakav ritam i broj poena donose njihovi dueli i kome to više odgovara. 1 do 2 koncizne, upečatljive rečenice.]
+
+[Pasus 4: Zaključak – sažimanje ključnih argumenata (forma, motivacija, kvalitet, taktička prednost) i jasan logičan uvod u konačan tip koji si sam odabrao. 1 do 2 snažne rečenice.]
+
+✅ Predlog: [Tvoj odabrani predlog na osnovu analize, npr. Pobeda Basket Zaragoza (Konačan ishod 2), Pobeda domaćina (Konačan ishod 1), ili Ukupno poena više od 172.5]
+💰 Kvota: [Tačna kvota iz kladionice koja pripada tvom odabranom predlogu]
+
+PRAVILA PISANJA I ODLUČIVANJA:
+1. SAM DONOSIŠ ODLUKU: Pažljivo uporedi formu oba tima, broj primljenih/datih poena, H2H rezultate i kvote koje je dala kladionica. Izaberi onaj tip (1, 2, Više poena, Manje poena ili Hendikep ako je naveden u napomenama) koji ima najjače statističko i taktičko pokriće.
+2. Ne koristi markdown zvezdice (**bold**), tarabe (###) niti bilo kakvo dodatno formatiranje. Output mora biti čist tekst spreman za direktno kopiranje na društvene mreže (Telegram, Instagram, Viber).
+3. Koristi stručnu košarkašku terminologiju (spejsing, tranzicija, selekcija šuta, kontrola ritma, defanzivna postavka, dubina rostera, reket, perimetar).
+4. Iskoristi stvarne rezultate i datume iz naljepljenog Flashscore teksta.
+5. U polju "💰 Kvota:" upiši isključivo brojčanu kvotu koja odgovara tvom odabranom predlogu.
+6. Ne piši nikakav uvodni niti završni komentar van traženog formata.`;
+
+            let oddsSummary = [];
+            if (odds1) oddsSummary.push(`Konačan ishod 1 (Pobeda domaćina): ${odds1}`);
+            if (odds2) oddsSummary.push(`Konačan ishod 2 (Pobeda gosta): ${odds2}`);
+            if (pointsLine || oddsOver || oddsUnder) {
+                oddsSummary.push(`Granica poena: ${pointsLine || 'nije precizirana'} | Više poena (+): ${oddsOver || '-'} | Manje poena (-): ${oddsUnder || '-'}`);
+            }
+
+            const userQuery = `PODACI SA FLASHSCORE-A:
+${rawData}
+
+KVOTE KOJE DAJE KLADIONICA:
+${oddsSummary.join('\n')}
+
+DODATNE NAPOMENE / OSTALE KVOTE: ${extraNotes ? extraNotes : 'Nema dodatnih napomena'}`;
+
+            try {
+                const apiKey = getEffectiveApiKey();
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{ parts: [{ text: userQuery }] }],
+                    systemInstruction: {
+                        parts: [{ text: systemPrompt }]
+                    },
+                    generationConfig: {
+                        temperature: 0.7,
+                        topP: 0.9,
+                    }
+                };
+
+                const result = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const generatedText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!generatedText) {
+                    throw new Error('Model nije vratio tekst analize.');
+                }
+
+                const cleanOutput = generatedText.trim();
+                displayResult(cleanOutput);
+                saveToHistory(cleanOutput);
+                showToast('Košarkaška analiza je uspešno kreirana!', 'success');
+
+            } catch (error) {
+                loadingState.classList.add('hidden');
+                if (document.getElementById('outputTextarea').value.trim() !== '') {
+                    resultContainer.classList.remove('hidden');
+                } else {
+                    emptyState.classList.remove('hidden');
+                }
+
+                if (error.message && error.message.startsWith('API_KEY_ERROR')) {
+                    showToast('Potreban je validan Gemini API ključ u podešavanjima.', 'error');
+                    toggleApiModal(true);
+                } else {
+                    showToast('Greška pri generisanju analize. Proveri konekciju ili API ključ.', 'error');
+                }
+            } finally {
+                generateBtn.disabled = false;
+                regenerateBtn.disabled = false;
+                copyBtn.disabled = false;
+            }
+        }
+
+        // Display Output in Textarea
+        function displayResult(text) {
+            const loadingState = document.getElementById('loadingState');
+            const emptyState = document.getElementById('emptyState');
+            const resultContainer = document.getElementById('resultContainer');
+            const outputTextarea = document.getElementById('outputTextarea');
+
+            loadingState.classList.add('hidden');
+            emptyState.classList.add('hidden');
+            resultContainer.classList.remove('hidden');
+
+            outputTextarea.value = text;
+            updateCharCount();
+        }
+
+        // Update Character Count
+        function updateCharCount() {
+            const len = document.getElementById('outputTextarea').value.length;
+            document.getElementById('charCount').textContent = `${len} karaktera`;
+        }
+
+        document.getElementById('outputTextarea').addEventListener('input', updateCharCount);
+
+        // Copy to Clipboard (using document.execCommand('copy') for universal iframe/browser support)
+        function copyAnalysis() {
+            const textarea = document.getElementById('outputTextarea');
+            if (!textarea.value.trim()) return;
+
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast('Analiza je kopirana u clipboard!', 'success');
+                } else {
+                    showToast('Nije uspelo kopiranje, označi tekst ručno.', 'error');
+                }
+            } catch (err) {
+                showToast('Greška pri kopiranju teksta.', 'error');
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        // Local History Management
+        function saveToHistory(analysisText) {
+            try {
+                const lines = analysisText.split('\n').filter(l => l.trim() !== '');
+                const matchTitle = lines[0] || 'Košarkaška analiza';
+                const matchMeta = lines[1] || '';
+
+                let history = JSON.parse(localStorage.getItem('basketai_history') || '[]');
+                history.unshift({
+                    id: Date.now(),
+                    title: matchTitle,
+                    meta: matchMeta,
+                    text: analysisText
+                });
+
+                // Keep last 6 analyses
+                history = history.slice(0, 6);
+                localStorage.setItem('basketai_history', JSON.stringify(history));
+                renderHistory();
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('historyList');
+            const history = JSON.parse(localStorage.getItem('basketai_history') || '[]');
+
+            if (history.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-500 italic">Još uvek nema sačuvanih analiza.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = history.map(item => `
+                <div onclick="loadFromHistory(${item.id})" class="p-3 rounded-xl bg-court-950/70 hover:bg-slate-800/80 border border-slate-800 hover:border-slate-700 cursor-pointer transition flex items-center justify-between gap-3 group">
+                    <div class="min-w-0">
+                        <div class="text-xs font-semibold text-slate-200 truncate group-hover:text-hoop-400 transition">${escapeHtml(item.title)}</div>
+                        <div class="text-[11px] text-slate-500 truncate">${escapeHtml(item.meta)}</div>
+                    </div>
+                    <span class="text-[11px] text-slate-400 group-hover:text-white shrink-0 flex items-center gap-1">
+                        Učitaj <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+                    </span>
+                </div>
+            `).join('');
+
+            lucide.createIcons({ root: listEl });
+        }
